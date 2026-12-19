@@ -26,7 +26,7 @@ The Prisma schema and migration add:
 - Versioned design-token themes at system, tenant and user scopes.
 - Per-tenant user preferences for locale, theme, direction and density.
 
-The migration is additive. Existing tenant/user references in preferences remain logical identifiers at this stage; database foreign keys and cross-tenant ownership enforcement are a follow-up. Navigation parent relationships are self-referential; cycle prevention must be enforced by the service layer before publishing or updating trees.
+The migration is additive. User preferences reference the composite user/tenant membership key, so a preference cannot be attached to a user outside that tenant. Navigation parent relationships use a composite scope key, preventing a node from adopting a parent in another tenant, scope or module. Multi-node cycle prevention must still be enforced by the service layer before publishing or updating trees.
 
 ## Trust and security
 
