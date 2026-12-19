@@ -5,6 +5,7 @@ import { compileDomainToPostgres, DomainError, evaluateDomain } from "@momken/do
 import { createCoreModelRegistry } from "../src/metadata/core-models";
 import { MetadataService } from "../src/metadata/metadata.service";
 import { DomainService } from "../src/domain/domain.service";
+import { ExpressionService } from "../src/expression/expression.service";
 import { evaluateExpression, ExpressionError } from "@momken/expression";
 
 const studentModel = {
@@ -204,5 +205,15 @@ test("safe expression evaluator rejects unknown fields, inherited functions and 
       right: { kind: "literal", value: 0 },
     }, {}),
     (error: unknown) => error instanceof ExpressionError && error.code === "DIVISION_BY_ZERO",
+  );
+});
+
+test("API ExpressionService evaluates against the registered Core metadata", () => {
+  const service = new ExpressionService(new MetadataService());
+  assert.equal(
+    service.evaluate("core.user", {
+      kind: "call", name: "upper", args: [{ kind: "field", name: "displayName" }],
+    }, { displayName: "Dawood" }),
+    "DAWOOD",
   );
 });
