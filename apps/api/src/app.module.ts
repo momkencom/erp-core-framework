@@ -1,12 +1,13 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";
 import { DomainModule } from "./domain/domain.module";
+import { ExpressionModule } from "./expression/expression.module";
 import { IamModule } from "./iam/iam.module";
 import { MetadataModule } from "./metadata/metadata.module";
 import { HealthController } from "./health/health.controller";
 
 @Module({
-  imports: [AuthModule, IamModule, MetadataModule, DomainModule],
+  imports: [AuthModule, IamModule, MetadataModule, DomainModule, ExpressionModule],
   controllers: [HealthController],
 })
 export class AppModule {}
