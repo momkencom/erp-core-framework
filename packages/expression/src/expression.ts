@@ -113,7 +113,14 @@ function asNumber(value: unknown): number {
 }
 
 function asString(value: unknown): string {
-  if (typeof value !== "string") throw new ExpressionError("INVALID_OPERAND", "Expected a string");
+  if (typeof value !== "string" || value.length > MAX_STRING_LENGTH) {
+    throw new ExpressionError("INVALID_OPERAND", "Expected a bounded string");
+  }
+  return value;
+}
+
+function finiteResult(value: number): number {
+  if (!Number.isFinite(value)) throw new ExpressionError("INVALID_OPERAND", "Numeric result is outside the supported range");
   return value;
 }
 
@@ -149,7 +156,7 @@ export function evaluateExpression(
           if (typeof operand !== "boolean") throw new ExpressionError("INVALID_OPERAND", "not expects a boolean");
           return !operand;
         }
-        return -asNumber(operand);
+        return finiteResult(-asNumber(operand));
       }
       case "binary": {
         const left = evaluate(node.left);
@@ -163,15 +170,15 @@ export function evaluateExpression(
         }
         const right = evaluate(node.right);
         switch (node.operator) {
-          case "add": return asNumber(left) + asNumber(right);
-          case "subtract": return asNumber(left) - asNumber(right);
-          case "multiply": return asNumber(left) * asNumber(right);
+          case "add": return finiteResult(asNumber(left) + asNumber(right));
+          case "subtract": return finiteResult(asNumber(left) - asNumber(right));
+          case "multiply": return finiteResult(asNumber(left) * asNumber(right));
           case "divide":
             if (asNumber(right) === 0) throw new ExpressionError("DIVISION_BY_ZERO", "Division by zero");
-            return asNumber(left) / asNumber(right);
+            return finiteResult(asNumber(left) / asNumber(right));
           case "modulo":
             if (asNumber(right) === 0) throw new ExpressionError("DIVISION_BY_ZERO", "Modulo by zero");
-            return asNumber(left) % asNumber(right);
+            return finiteResult(asNumber(left) % asNumber(right));
           case "eq": return left === right;
           case "ne": return left !== right;
           case "lt": return compare(left, right) < 0;
@@ -185,7 +192,10 @@ export function evaluateExpression(
       case "call": {
         const args = node.args.map(evaluate);
         switch (node.name) {
-          case "concat": return args.map((value) => value === null || value === undefined ? "" : String(value)).join("");
+          case "concat": {
+            const result = args.map((value) => value === null || value === undefined ? "" : String(value)).join("");
+            return asString(result);
+          }
           case "lower": return asString(args[0]).toLocaleLowerCase();
           case "upper": return asString(args[0]).toLocaleUpperCase();
           case "trim": return asString(args[0]).trim();
@@ -197,19 +207,21 @@ export function evaluateExpression(
               throw new ExpressionError("INVALID_OPERAND", "round precision must be an integer from 0 to 10");
             }
             const factor = 10 ** precision;
-            return Math.round(value * factor) / factor;
+            return finiteResult(Math.round(value * factor) / factor);
           }
-          case "abs": return Math.abs(asNumber(args[0]));
-          case "min": return Math.min(...args.map(asNumber));
-          case "max": return Math.max(...args.map(asNumber));
+          case "abs": return finiteResult(Math.abs(asNumber(args[0])));
+          case "min": return finiteResult(Math.min(...args.map(asNumber)));
+          case "max": return finiteResult(Math.max(...args.map(asNumber)));
           case "addDays": {
             const date = asDate(args[0]);
             const days = asNumber(args[1]);
+            if (!Number.isSafeInteger(days)) throw new ExpressionError("INVALID_OPERAND", "addDays expects a whole number of days");
             const result = new Date(date);
             result.setUTCDate(result.getUTCDate() + days);
+            if (!Number.isFinite(result.getTime())) throw new ExpressionError("INVALID_OPERAND", "addDays result is outside the supported date range");
             return result;
           }
-          case "dateDiffDays": return (asDate(args[0]).getTime() - asDate(args[1]).getTime()) / 86_400_000;
+          case "dateDiffDays": return finiteResult((asDate(args[0]).getTime() - asDate(args[1]).getTime()) / 86_400_000);
         }
       }
     }
