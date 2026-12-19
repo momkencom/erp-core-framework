@@ -150,6 +150,7 @@ model CoreMembership {
   groupMembers    CoreGroupMember[]
   roleAssignments CoreMembershipRole[]
   allowedBranches CoreMembershipBranch[]
+  preference      CoreUserPreference?
 
   @@unique([userId, tenantId])
   @@unique([id, tenantId])
@@ -390,12 +391,13 @@ model CoreNavigationItem {
   sortOrder           Int                  @default(0)
   requiredPermissions String[]             @default([])
   isActive            Boolean              @default(true)
-  parent              CoreNavigationItem?  @relation("CoreNavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  parent              CoreNavigationItem?  @relation("CoreNavigationTree", fields: [parentId, scopeType, scopeId, module], references: [id, scopeType, scopeId, module], onDelete: Cascade)
   children            CoreNavigationItem[] @relation("CoreNavigationTree")
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
   @@unique([scopeType, scopeId, module, key])
+  @@unique([id, scopeType, scopeId, module])
   @@index([scopeType, scopeId, module, parentId, sortOrder])
 }
 
@@ -422,6 +424,7 @@ model CoreUserPreference {
   direction CoreUserDirection  @default(AUTO)
   density   String             @default("comfortable")
   updatedAt DateTime           @updatedAt
+  membership CoreMembership   @relation(fields: [userId, tenantId], references: [userId, tenantId], onDelete: Cascade)
 
   @@unique([tenantId, userId])
 }
