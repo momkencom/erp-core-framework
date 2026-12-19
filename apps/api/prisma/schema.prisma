@@ -78,6 +78,7 @@ model CoreBranch {
   memberships CoreMembership[] @relation("MembershipDefaultBranch")
 
   @@unique([tenantId, code])
+  @@unique([id, tenantId])
   @@index([tenantId, isActive])
 }
 
@@ -92,11 +93,12 @@ model CoreMembership {
   updatedAt       DateTime             @updatedAt
   user            CoreUser             @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant          CoreTenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  defaultBranch   CoreBranch?          @relation("MembershipDefaultBranch", fields: [defaultBranchId], references: [id], onDelete: SetNull)
+  defaultBranch   CoreBranch?          @relation("MembershipDefaultBranch", fields: [defaultBranchId, tenantId], references: [id, tenantId], onDelete: SetNull)
   groupMembers    CoreGroupMember[]
   roleAssignments CoreMembershipRole[]
 
   @@unique([userId, tenantId])
+  @@unique([id, tenantId])
   @@index([tenantId, status])
   @@index([userId, status])
   @@index([defaultBranchId])
@@ -116,6 +118,7 @@ model CoreGroup {
   roles       CoreGroupRole[]
 
   @@unique([tenantId, code])
+  @@unique([id, tenantId])
   @@index([tenantId, isActive])
 }
 
@@ -123,9 +126,10 @@ model CoreGroupMember {
   id           String        @id @default(cuid())
   groupId      String
   membershipId String
+  tenantId     String
   createdAt    DateTime      @default(now())
-  group        CoreGroup     @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  membership   CoreMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  group        CoreGroup     @relation(fields: [groupId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  membership   CoreMembership @relation(fields: [membershipId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   @@unique([groupId, membershipId])
   @@index([membershipId])
@@ -147,6 +151,7 @@ model CoreRole {
   groups      CoreGroupRole[]
 
   @@unique([tenantId, code])
+  @@unique([id, tenantId])
   @@index([tenantId, isActive])
 }
 
@@ -179,9 +184,10 @@ model CoreMembershipRole {
   id           String         @id @default(cuid())
   membershipId String
   roleId       String
+  tenantId     String
   createdAt    DateTime       @default(now())
-  membership   CoreMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
-  role         CoreRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  membership   CoreMembership @relation(fields: [membershipId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  role         CoreRole       @relation(fields: [roleId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   @@unique([membershipId, roleId])
   @@index([roleId])
@@ -191,9 +197,10 @@ model CoreGroupRole {
   id        String   @id @default(cuid())
   groupId   String
   roleId    String
+  tenantId  String
   createdAt DateTime @default(now())
-  group     CoreGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  role      CoreRole  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  group     CoreGroup @relation(fields: [groupId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  role      CoreRole  @relation(fields: [roleId, tenantId], references: [id, tenantId], onDelete: Cascade)
 
   @@unique([groupId, roleId])
   @@index([roleId])
