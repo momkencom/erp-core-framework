@@ -4,7 +4,7 @@ RUN npm install --global pnpm@10.28.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/ packages/
-RUN pnpm install --frozen-lockfile --filter @momken/web...
+RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build:packages
 RUN pnpm --filter @momken/web build
