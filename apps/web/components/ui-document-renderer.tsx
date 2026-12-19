@@ -60,7 +60,6 @@ export function UIDocumentRenderer({
     const props = safeProps(node);
     if (!props) return null;
     const children = node.children?.map((child, index) => renderNode(child, `${node.id}:${index}`));
-    const slots = node.slots ?? {};
     const actionKey = typeof props.action === "string" ? props.action : undefined;
     const action = actionKey ? document.actions[actionKey] : undefined;
     const actionAllowed = Boolean(action && grantedPermissions.has(action.permission));
