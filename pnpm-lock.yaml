@@ -10,6 +10,15 @@ importers:
 
   apps/api:
     dependencies:
+      '@momken/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@momken/expression':
+        specifier: workspace:*
+        version: link:../../packages/expression
+      '@momken/metadata':
+        specifier: workspace:*
+        version: link:../../packages/metadata
       '@nestjs/common':
         specifier: ^11.0.0
         version: 11.2.14(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -111,6 +120,32 @@ importers:
       tailwindcss:
         specifier: ^4.1.0
         version: 4.3.5
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/domain:
+    dependencies:
+      '@momken/metadata':
+        specifier: workspace:*
+        version: link:../metadata
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/expression:
+    dependencies:
+      '@momken/metadata':
+        specifier: workspace:*
+        version: link:../metadata
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/metadata:
+    devDependencies:
       typescript:
         specifier: ^5.9.0
         version: 5.9.3

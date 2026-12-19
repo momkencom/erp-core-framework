@@ -1,1 +1,17 @@
-{"name":"momken-erp-core-framework","private":true,"version":"0.1.0","packageManager":"pnpm@10.28.0","engines":{"node":">=22.0.0"},"scripts":{"dev":"pnpm --parallel --filter @momken/web --filter @momken/api dev","build":"pnpm --filter @momken/api db:generate && pnpm --filter @momken/api build && pnpm --filter @momken/web build","typecheck":"pnpm --filter @momken/api db:generate && pnpm --filter @momken/api typecheck && pnpm --filter @momken/web typecheck","db:generate":"pnpm --filter @momken/api db:generate","db:push":"pnpm --filter @momken/api db:push"}}
+{
+  "name": "momken-erp-core-framework",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @momken/web --filter @momken/api dev",
+    "build": "pnpm build:packages && pnpm --filter @momken/api db:generate && pnpm --filter @momken/api build && pnpm --filter @momken/web build",
+    "typecheck": "pnpm build:packages && pnpm --filter @momken/api db:generate && pnpm --filter @momken/api typecheck && pnpm --filter @momken/web typecheck",
+    "db:generate": "pnpm --filter @momken/api db:generate",
+    "db:push": "pnpm --filter @momken/api db:push",
+    "build:packages": "pnpm --filter @momken/metadata build && pnpm --filter @momken/domain build && pnpm --filter @momken/expression build"
+  }
+}
