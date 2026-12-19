@@ -216,7 +216,7 @@ export function evaluateExpression(
             const date = asDate(args[0]);
             const days = asNumber(args[1]);
             if (!Number.isSafeInteger(days)) throw new ExpressionError("INVALID_OPERAND", "addDays expects a whole number of days");
-            const result = new Date(date);
+            const result = new Date(date.getTime());
             result.setUTCDate(result.getUTCDate() + days);
             if (!Number.isFinite(result.getTime())) throw new ExpressionError("INVALID_OPERAND", "addDays result is outside the supported date range");
             return result;
