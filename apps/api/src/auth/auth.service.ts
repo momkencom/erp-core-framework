@@ -89,6 +89,18 @@ export class AuthService {
     if (!session || session.revokedAt || session.expiresAt <= now || session.user.status !== "ACTIVE") {
       throw new UnauthorizedException("Authentication required");
     }
+
+    const lastSeenCutoff = new Date(now.getTime() - 5 * 60 * 1000);
+    await this.prisma.coreSession.updateMany({
+      where: {
+        id: session.id,
+        revokedAt: null,
+        expiresAt: { gt: now },
+        OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: lastSeenCutoff } }],
+      },
+      data: { lastSeenAt: now },
+    });
+
     return {
       sessionId: session.id,
       user: { id: session.user.id, username: session.user.username, displayName: session.user.displayName },
