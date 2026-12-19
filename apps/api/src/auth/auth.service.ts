@@ -27,7 +27,11 @@ export class AuthService {
 
     const user = await this.prisma.coreUser.findUnique({ where: { usernameNormalized: normalized } });
     const now = new Date();
-    if (!user || user.status !== "ACTIVE" || (user.lockedUntil && user.lockedUntil > now)) {
+    if (!user) {
+      await argon2.hash(password);
+      throw new UnauthorizedException("Invalid username or password");
+    }
+    if (user.status !== "ACTIVE" || (user.lockedUntil && user.lockedUntil > now)) {
       throw new UnauthorizedException("Invalid username or password");
     }
 
