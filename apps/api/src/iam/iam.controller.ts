@@ -69,7 +69,7 @@ export class IamController {
   @Put("groups/:groupId/members")
   @RequirePermissions("core.groups.manage")
   replaceGroupMembers(@Req() request: AuthenticatedRequest, @Param("groupId") groupId: string, @Body() body: ReplaceIdsDto) {
-    return this.iam.replaceGroupMembers(this.tenantId(request), groupId, body.ids);
+    return this.iam.replaceGroupMembers(this.tenantId(request), groupId, body.ids, this.permissionKeys(request));
   }
 
   @Put("groups/:groupId/roles")
