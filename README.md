@@ -10,7 +10,8 @@ A reusable, metadata-driven enterprise ERP runtime built as a TypeScript modular
 - **Phase 3:** static metadata registry, safe domain AST/compiler, and allowlisted expression evaluator merged.
 - **Phase 4.1:** scoped configuration, atomic sequences and localization merged.
 - **Phase 4.2:** transactional outbox, idempotent inbox, lease-based worker claims and retry/dead-letter handling merged.
-- **Phase 5 (foundation):** versioned UI document contracts, trusted component registry, server-side document validation, and persistence schema for navigation, themes and preferences are in active development on `feature/phase-5-ui-platform`.
+- **Phase 5.1:** versioned UI document contracts, trusted component registry, server-side validation, and persistence schema for navigation, themes and preferences are in active development on `feature/phase-5-ui-platform`.
+- **Phase 5.2:** allowlisted React renderer and development workspace preview are in active development on `feature/phase-5-2-react-renderer`.
 
 The project is not yet production-ready. Dynamic model extension, a complete user invitation/recovery lifecycle, comprehensive audit events, HTTP-level security tests, record-rule repository enforcement, workflows and school business modules remain future work.
 
@@ -37,6 +38,7 @@ The project is not yet production-ready. Dynamic model extension, a complete use
 - `packages/events` — event envelope and in-process transport for the transactional outbox
 - `packages/ui-contracts` — versioned server-driven UI document and component registry contracts
 - `packages/ui-platform` — server-side UI document validation against model and component registries
+- `apps/web/components/ui-document-renderer.tsx` — client renderer for trusted, versioned UI nodes
 - `docs/` — architecture decisions, phase records and roadmap
 
 ## Local development
@@ -68,6 +70,7 @@ API readiness: http://localhost:3001/api/health/ready
 - [Phase 2 identity and access](docs/architecture/phase-2-identity-access.md)
 - [Phase 3 metadata and safe domains](docs/architecture/phase-3-metadata-domain.md)
 - [Phase 5 UI platform foundation](docs/architecture/phase-5-ui-platform.md)
+- [Phase 5.2 React renderer](docs/architecture/phase-5-2-react-renderer.md)
 
 ## Safety boundary
 
