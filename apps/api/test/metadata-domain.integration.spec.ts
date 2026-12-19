@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ModelRegistry, MetadataError } from "@momken/metadata";
+import { compileDomainToPostgres, DomainError, evaluateDomain } from "@momken/domain";
+
+const studentModel = {
+  name: "school.student",
+  module: "school",
+  tableName: "school_student",
+  tenantScoped: true,
+  fields: [
+    { name: "id", type: "string" as const, required: true, nullable: false, readonly: true },
+    { name: "tenantId", type: "string" as const, required: true, nullable: false, readonly: true },
+    { name: "branchId", type: "string" as const, required: true, nullable: false },
+    { name: "name", type: "string" as const, required: true, nullable: false },
+    { name: "status", type: "enum" as const, required: true, nullable: false, enumValues: ["ACTIVE", "INACTIVE"] },
+    { name: "age", type: "integer" as const, nullable: true },
+    { name: "internalNotes", type: "text" as const, nullable: true, filterable: false },
+  ],
+};
+
+test("model registry validates and freezes trusted metadata", () => {
+  const registry = new ModelRegistry();
+  registry.register(studentModel);
+  registry.seal();
+
+  assert.equal(registry.get("school.student").tableName, "school_student");
+  assert.equal(registry.list().length, 1);
+  assert.throws(() => registry.register(studentModel), MetadataError);
+});
+
+test("model registry rejects unsafe identifiers and missing tenant keys", () => {
+  const registry = new ModelRegistry();
+  assert.throws(
+    () => registry.register({ ...studentModel, tableName: 'student"; DROP TABLE CoreUser; --' }),
+    (error: unknown) => error instanceof MetadataError && error.code === "INVALID_IDENTIFIER",
+  );
+  assert.throws(
+    () => registry.register({ ...studentModel, fields: studentModel.fields.filter((field) => field.name !== "tenantId") }),
+    (error: unknown) => error instanceof MetadataError && error.code === "MISSING_TENANT_FIELD",
+  );
+});
+
+test("PostgreSQL compiler binds values and always applies tenant and branch scope", () => {
+  const domain = {
+    kind: "and" as const,
+    terms: [
+      { kind: "predicate" as const, field: "status", operator: "eq" as const, value: "ACTIVE" },
+      { kind: "predicate" as const, field: "age", operator: "gte" as const, value: 18 },
+      { kind: "predicate" as const, field: "name", operator: "contains" as const, value: "O'Reilly" },
+    ],
+  };
+
+  const compiled = compileDomainToPostgres(studentModel, domain, { tenantId: "tenant-1", branchId: "branch-1" });
+  assert.match(compiled.sql, /"t"\."tenantId" = \$1/);
+  assert.match(compiled.sql, /"t"\."branchId" = \$2/);
+  assert.deepEqual(compiled.params, ["tenant-1", "branch-1", "ACTIVE", 18, "O'Reilly"]);
+  assert.equal(compiled.sql.includes("O'Reilly"), false);
+});
+
+test("domain evaluation enforces tenant and branch isolation", () => {
+  const domain = {
+    kind: "and" as const,
+    terms: [
+      { kind: "predicate" as const, field: "status", operator: "eq" as const, value: "ACTIVE" },
+      { kind: "predicate" as const, field: "age", operator: "gte" as const, value: 18 },
+    ],
+  };
+  const record = { id: "s1", tenantId: "tenant-1", branchId: "branch-1", status: "ACTIVE", age: 19 };
+
+  assert.equal(evaluateDomain(studentModel, domain, record, { tenantId: "tenant-1", branchId: "branch-1" }), true);
+  assert.equal(evaluateDomain(studentModel, domain, record, { tenantId: "tenant-2", branchId: "branch-1" }), false);
+  assert.equal(evaluateDomain(studentModel, domain, record, { tenantId: "tenant-1", branchId: "branch-2" }), false);
+});
+
+test("domain validation rejects unknown, unfilterable and type-invalid predicates", () => {
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, { kind: "predicate", field: "passwordHash", operator: "eq", value: "x" }, { tenantId: "t1" }),
+    (error: unknown) => error instanceof DomainError && error.code === "UNKNOWN_FIELD",
+  );
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, { kind: "predicate", field: "internalNotes", operator: "contains", value: "secret" }, { tenantId: "t1" }),
+    (error: unknown) => error instanceof DomainError && error.code === "UNFILTERABLE_FIELD",
+  );
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, { kind: "predicate", field: "age", operator: "gte", value: "18" }, { tenantId: "t1" }),
+    (error: unknown) => error instanceof DomainError && error.code === "INVALID_VALUE",
+  );
+});
+
+test("tenant-scoped models cannot compile without tenant context", () => {
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, { kind: "and", terms: [] }, {}),
+    (error: unknown) => error instanceof DomainError && error.code === "MISSING_TENANT_SCOPE",
+  );
+});
