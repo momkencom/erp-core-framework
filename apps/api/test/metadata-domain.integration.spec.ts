@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ModelRegistry, MetadataError } from "@momken/metadata";
 import { compileDomainToPostgres, DomainError, evaluateDomain } from "@momken/domain";
+import { createCoreModelRegistry } from "../src/metadata/core-models";
 
 const studentModel = {
   name: "school.student",
@@ -93,4 +94,16 @@ test("tenant-scoped models cannot compile without tenant context", () => {
     () => compileDomainToPostgres(studentModel, { kind: "and", terms: [] }, {}),
     (error: unknown) => error instanceof DomainError && error.code === "MISSING_TENANT_SCOPE",
   );
+});
+
+test("API boots with an immutable generic Core model catalog", () => {
+  const registry = createCoreModelRegistry();
+  assert.equal(registry.isSealed(), true);
+  assert.deepEqual(registry.list().map((model) => model.name), [
+    "core.branch",
+    "core.membership",
+    "core.tenant",
+    "core.user",
+  ]);
+  assert.throws(() => registry.register(studentModel), MetadataError);
 });
