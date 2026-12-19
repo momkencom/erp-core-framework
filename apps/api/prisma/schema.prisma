@@ -22,6 +22,13 @@ enum CoreConfigurationScope {
   USER
 }
 
+enum CoreOutboxStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  DEAD
+}
+
 enum CoreSequenceScope {
   SYSTEM
   TENANT
@@ -285,4 +292,39 @@ model CoreSequence {
   updatedAt DateTime           @updatedAt
 
   @@unique([scopeType, scopeId, code])
+}
+
+model CoreOutboxEvent {
+  id             String           @id @default(cuid())
+  eventType      String
+  aggregateType  String
+  aggregateId    String
+  tenantId       String?
+  branchId       String?
+  payload        Json
+  headers        Json?
+  idempotencyKey String?          @unique
+  status         CoreOutboxStatus @default(PENDING)
+  attempts       Int              @default(0)
+  maxAttempts    Int              @default(10)
+  availableAt    DateTime         @default(now())
+  lockedAt       DateTime?
+  lockToken      String?
+  lastError      String?
+  createdAt      DateTime         @default(now())
+  deliveredAt    DateTime?
+
+  @@index([status, availableAt, createdAt])
+  @@index([tenantId, aggregateType, aggregateId, createdAt])
+}
+
+model CoreInboxMessage {
+  id             String   @id @default(cuid())
+  consumer       String
+  eventId        String
+  idempotencyKey String
+  processedAt    DateTime @default(now())
+
+  @@unique([consumer, idempotencyKey])
+  @@index([eventId])
 }

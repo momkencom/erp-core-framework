@@ -5,10 +5,11 @@ import { EnterpriseServicesModule } from "./enterprise/enterprise-services.modul
 import { ExpressionModule } from "./expression/expression.module";
 import { IamModule } from "./iam/iam.module";
 import { MetadataModule } from "./metadata/metadata.module";
+import { OutboxModule } from "./events/outbox.module";
 import { HealthController } from "./health/health.controller";
 
 @Module({
-  imports: [AuthModule, IamModule, MetadataModule, DomainModule, ExpressionModule, EnterpriseServicesModule],
+  imports: [AuthModule, IamModule, MetadataModule, DomainModule, ExpressionModule, EnterpriseServicesModule, OutboxModule],
   controllers: [HealthController],
 })
 export class AppModule {}
