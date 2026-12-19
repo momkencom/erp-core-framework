@@ -1,9 +1,9 @@
 FROM node:22-alpine
 WORKDIR /workspace
-RUN corepack enable
+RUN npm install --global pnpm@10.28.0
 COPY package.json pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --no-frozen-lockfile --filter @momken/web...
 COPY . .
 RUN pnpm --filter @momken/web build
 ENV NODE_ENV=production
