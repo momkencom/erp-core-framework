@@ -154,7 +154,20 @@ export class IamService {
     return this.prisma.$transaction(async (tx) => {
       const group = await tx.coreGroup.findFirst({
         where: { id: groupId, tenantId, isActive: true },
-        select: { id: true, roles: { select: { role: { select: { permissions: { select: { permission: { select: { key: true } } } } } } } },
+        select: {
+          id: true,
+          roles: {
+            select: {
+              role: {
+                select: {
+                  permissions: {
+                    select: { permission: { select: { key: true } } },
+                  },
+                },
+              },
+            },
+          },
+        },
       });
       if (!group) throw new NotFoundException("Active group not found");
       const grantable = new Set(callerPermissions);
