@@ -30,7 +30,10 @@
     "rxjs": "^7.8.2",
     "@momken/metadata": "workspace:*",
     "@momken/domain": "workspace:*",
-    "@momken/expression": "workspace:*"
+    "@momken/expression": "workspace:*",
+    "@momken/configuration": "workspace:*",
+    "@momken/sequences": "workspace:*",
+    "@momken/localization": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
