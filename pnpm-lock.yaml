@@ -10,15 +10,24 @@ importers:
 
   apps/api:
     dependencies:
+      '@momken/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
       '@momken/domain':
         specifier: workspace:*
         version: link:../../packages/domain
       '@momken/expression':
         specifier: workspace:*
         version: link:../../packages/expression
+      '@momken/localization':
+        specifier: workspace:*
+        version: link:../../packages/localization
       '@momken/metadata':
         specifier: workspace:*
         version: link:../../packages/metadata
+      '@momken/sequences':
+        specifier: workspace:*
+        version: link:../../packages/sequences
       '@nestjs/common':
         specifier: ^11.0.0
         version: 11.2.14(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -124,6 +133,12 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/configuration:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/domain:
     dependencies:
       '@momken/metadata':
@@ -144,7 +159,19 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/localization:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/metadata:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/sequences:
     devDependencies:
       typescript:
         specifier: ^5.9.0
