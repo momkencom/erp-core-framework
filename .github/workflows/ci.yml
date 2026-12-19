@@ -43,3 +43,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm --filter @momken/api test:integration
       - run: docker compose build
+        env:
+          POSTGRES_PASSWORD: ci-password
