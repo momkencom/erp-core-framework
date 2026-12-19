@@ -1,0 +1,76 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      API_INTERNAL_URL: http://api:3001
+    expose: ["3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.momken-erp-web.rule=Host(\x60erp.dev.momken.com\x60)
+      - traefik.http.routers.momken-erp-web.entrypoints=https
+      - traefik.http.routers.momken-erp-web.tls=true
+      - traefik.http.routers.momken-erp-web.tls.certresolver=letsencrypt
+      - traefik.http.services.momken-erp-web.loadbalancer.server.port=3000
+    networks: [momken-erp]
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: "3001"
+      DATABASE_URL: \u0024{DATABASE_URL:-postgresql://momken:change-this-development-password@postgres:5432/momken_erp?schema=public}
+      REDIS_URL: \u0024{REDIS_URL:-redis://redis:6379}
+    expose: ["3001"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks: [momken-erp]
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: \u0024{POSTGRES_DB:-momken_erp}
+      POSTGRES_USER: \u0024{POSTGRES_USER:-momken}
+      POSTGRES_PASSWORD: \u0024{POSTGRES_PASSWORD:-change-this-development-password}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \u0024{POSTGRES_USER:-momken} -d \u0024{POSTGRES_DB:-momken_erp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [momken-erp]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [momken-erp]
+networks:
+  momken-erp:
+    driver: bridge
+volumes:
+  postgres_data:
+  redis_data:
