@@ -93,7 +93,7 @@ model CoreMembership {
   updatedAt       DateTime             @updatedAt
   user            CoreUser             @relation(fields: [userId], references: [id], onDelete: Cascade)
   tenant          CoreTenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  defaultBranch   CoreBranch?          @relation("MembershipDefaultBranch", fields: [defaultBranchId, tenantId], references: [id, tenantId], onDelete: SetNull)
+  defaultBranch   CoreBranch?          @relation("MembershipDefaultBranch", fields: [defaultBranchId, tenantId], references: [id, tenantId], onDelete: Restrict)
   groupMembers    CoreGroupMember[]
   roleAssignments CoreMembershipRole[]
 
