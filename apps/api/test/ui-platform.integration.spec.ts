@@ -138,7 +138,7 @@ test("UI document rejects unsafe routes, duplicate node IDs and unregistered per
   assert.throws(() => validateUIDocument(unsafeRoute, createComponents(), models));
 
   const duplicate = createDocument();
-  duplicate.nodes.push({ kind: "text", id: "student_table", value: "duplicate" });
+  duplicate.nodes.push({ kind: "component", id: "student_table", component: "ui.table", componentVersion: 1, props: { dataSource: "students" } });
   assert.throws(
     () => validateUIDocument(duplicate, createComponents(), models),
     (error: unknown) => error instanceof UIValidationError && error.code === "DUPLICATE_NODE_ID",
