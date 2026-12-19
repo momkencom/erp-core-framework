@@ -27,8 +27,8 @@ services:
     environment:
       NODE_ENV: production
       API_PORT: "3001"
-      DATABASE_URL: \u0024{DATABASE_URL:?Set_DATABASE_URL_in_Coolify}
-      REDIS_URL: \u0024{REDIS_URL:-redis://redis:6379}
+      DATABASE_URL: ${DATABASE_URL:?Set_DATABASE_URL_in_Coolify}
+      REDIS_URL: redis://redis:6379
     expose: ["3001"]
     depends_on:
       postgres:
@@ -46,12 +46,12 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: \u0024{POSTGRES_DB:-momken_erp}
-      POSTGRES_USER: \u0024{POSTGRES_USER:-momken}
-      POSTGRES_PASSWORD: \u0024{POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_Coolify}
+      POSTGRES_DB: momken_erp
+      POSTGRES_USER: momken
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_Coolify}
     volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \u0024{POSTGRES_USER:-momken} -d \u0024{POSTGRES_DB:-momken_erp}"]
+      test: ["CMD-SHELL", "pg_isready -U momken -d momken_erp"]
       interval: 10s
       timeout: 5s
       retries: 10
