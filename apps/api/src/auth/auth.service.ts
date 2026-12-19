@@ -96,6 +96,58 @@ export class AuthService {
     };
   }
 
+
+  async resolveTenantContext(userId: string, tenantId: string, branchId?: string) {
+    const membership = await this.prisma.coreMembership.findFirst({
+      where: {
+        userId,
+        tenantId,
+        status: "ACTIVE",
+        tenant: { isActive: true },
+        ...(branchId ? { defaultBranch: { is: { id: branchId, tenantId, isActive: true } } } : {}),
+      },
+      include: { tenant: true },
+    });
+    if (!membership) throw new UnauthorizedException("Tenant membership or branch is not active");
+
+    if (branchId) {
+      const branch = await this.prisma.coreBranch.findFirst({ where: { id: branchId, tenantId, isActive: true }, select: { id: true, name: true } });
+      if (!branch) throw new UnauthorizedException("Tenant membership or branch is not active");
+    }
+
+    const [directAssignments, groupMemberships] = await Promise.all([
+      this.prisma.coreMembershipRole.findMany({
+        where: { membershipId: membership.id, tenantId, role: { isActive: true } },
+        include: { role: { include: { permissions: { include: { permission: true } } } } },
+      }),
+      this.prisma.coreGroupMember.findMany({
+        where: { membershipId: membership.id, tenantId, group: { isActive: true } },
+        include: { group: { include: { roles: { where: { role: { isActive: true } }, include: { role: { include: { permissions: { include: { permission: true } } } } } } } } },
+      }),
+    ]);
+
+    const roleMap = new Map<string, { id: string; code: string; name: string }>();
+    const permissionKeys = new Set<string>();
+    for (const assignment of directAssignments) {
+      roleMap.set(assignment.role.id, { id: assignment.role.id, code: assignment.role.code, name: assignment.role.name });
+      for (const item of assignment.role.permissions) permissionKeys.add(item.permission.key);
+    }
+    for (const groupMembership of groupMemberships) {
+      for (const groupRole of groupMembership.group.roles) {
+        roleMap.set(groupRole.role.id, { id: groupRole.role.id, code: groupRole.role.code, name: groupRole.role.name });
+        for (const item of groupRole.role.permissions) permissionKeys.add(item.permission.key);
+      }
+    }
+
+    return {
+      membershipId: membership.id,
+      tenant: { id: membership.tenant.id, slug: membership.tenant.slug, name: membership.tenant.name },
+      branchId: branchId ?? membership.defaultBranchId,
+      roles: [...roleMap.values()],
+      permissions: [...permissionKeys].sort(),
+    };
+  }
+
   async logout(token: string): Promise<void> {
     await this.prisma.coreSession.updateMany({
       where: { tokenHash: hashToken(token), revokedAt: null },
