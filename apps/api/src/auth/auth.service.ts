@@ -42,14 +42,20 @@ export class AuthService {
       valid = false;
     }
     if (!valid) {
-      const attempts = user.failedLoginAttempts + 1;
-      await this.prisma.coreUser.update({
-        where: { id: user.id },
-        data: {
-          failedLoginAttempts: { increment: 1 },
-          ...(attempts >= MAX_FAILED_ATTEMPTS ? { lockedUntil: new Date(now.getTime() + LOCK_DURATION_MS) } : {}),
-        },
-      });
+      // Keep the threshold decision inside the same SQL UPDATE as the increment.
+      // Concurrent failures therefore cannot all observe the same stale counter.
+      await this.prisma.$executeRaw`
+        UPDATE "CoreUser"
+        SET
+          "failedLoginAttempts" = "failedLoginAttempts" + 1,
+          "lockedUntil" = CASE
+            WHEN "failedLoginAttempts" + 1 >= ${MAX_FAILED_ATTEMPTS}
+              THEN ${new Date(now.getTime() + LOCK_DURATION_MS)}
+            ELSE "lockedUntil"
+          END,
+          "updatedAt" = ${now}
+        WHERE "id" = ${user.id}
+      `;
       throw new UnauthorizedException("Invalid username or password");
     }
 
