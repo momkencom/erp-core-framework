@@ -66,8 +66,10 @@ export function UIDocumentRenderer({
     const actionAllowed = Boolean(action && grantedPermissions.has(action.permission));
 
     switch (node.component) {
-      case "ui.text":
-        return <p key={key} className="text-sm leading-6 text-slate-300">{localized(props.value, document.locale)}</p>;
+      case "ui.text": {
+        const tone = props.tone === "accent" ? "text-cyan-300" : props.tone === "muted" ? "text-slate-400" : "text-slate-300";
+        return <p key={key} className={`text-sm leading-6 ${tone}`}>{localized(props.value, document.locale)}</p>;
+      }
       case "ui.card":
         return (
           <section key={key} className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
@@ -93,21 +95,22 @@ export function UIDocumentRenderer({
         const sourceKey = typeof props.dataSource === "string" ? props.dataSource : "";
         const source = document.dataSources[sourceKey];
         const rows = dataSources[sourceKey] ?? [];
+        const cellPadding = props.compact === true ? "px-3 py-2" : "px-4 py-3";
         if (!source || !document.permissions.every((permission) => grantedPermissions.has(permission))) return null;
         return (
           <div key={key} className="overflow-x-auto rounded-xl border border-white/10">
             <table className="min-w-full divide-y divide-white/10 text-start text-sm">
               <thead className="bg-white/[0.04]">
-                <tr>{source.fields.map((field) => <th key={field} scope="col" className="px-4 py-3 text-start font-semibold text-slate-300">{field}</th>)}</tr>
+                <tr>{source.fields.map((field) => <th key={field} scope="col" className={`${cellPadding} text-start font-semibold text-slate-300`}>{field}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-white/10">
                 {rows.map((row, index) => (
                   <tr key={scalar(row.id) === "—" ? index : scalar(row.id)} className="text-slate-200">
-                    {source.fields.map((field) => <td key={field} className="px-4 py-3">{scalar(row[field])}</td>)}
+                    {source.fields.map((field) => <td key={field} className={cellPadding}>{scalar(row[field])}</td>)}
                     {actionAllowed && actionKey && onAction && <td className="px-4 py-3"><button type="button" className="text-cyan-300 underline underline-offset-4" onClick={() => onAction(actionKey)}>Open</button></td>}
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={Math.max(source.fields.length, 1)} className="px-4 py-8 text-center text-slate-500">No records</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={Math.max(source.fields.length, 1)} className={`${cellPadding} py-8 text-center text-slate-500`}>No records</td></tr>}
               </tbody>
             </table>
           </div>
