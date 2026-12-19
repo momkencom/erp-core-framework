@@ -1,10 +1,12 @@
 FROM node:22-alpine
 WORKDIR /workspace
 RUN npm install --global pnpm@10.28.0
-COPY package.json pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
-RUN pnpm install --no-frozen-lockfile --filter @momken/web...
+COPY packages/ packages/
+RUN pnpm install --frozen-lockfile
 COPY . .
+RUN pnpm build:packages
 RUN pnpm --filter @momken/web build
 ENV NODE_ENV=production
 ENV PORT=3000
