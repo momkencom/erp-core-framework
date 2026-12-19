@@ -65,7 +65,8 @@ export function validateUIDocument(
 ): asserts input is UIDocument {
   if (!isRecord(input)) fail("INVALID_DOCUMENT", "$", "Document must be an object");
   const document = input as unknown as UIDocument;
-  if (typeof document.id !== "string" || !document.id || !IDENTIFIER.test(document.module) || !IDENTIFIER.test(document.key)) {
+  if (typeof document.id !== "string" || !document.id || typeof document.module !== "string" || !IDENTIFIER.test(document.module) ||
+      typeof document.key !== "string" || !IDENTIFIER.test(document.key)) {
     fail("INVALID_DOCUMENT_IDENTITY", "$", "Document id, module or key is invalid");
   }
   if (!Number.isInteger(document.version) || document.version < 1) fail("INVALID_VERSION", "$.version", "Document version must be a positive integer");
@@ -181,6 +182,7 @@ export function validateUIDocument(
     if (descriptor.version !== node.componentVersion) fail("COMPONENT_VERSION_MISMATCH", path, "Component version is not supported");
     for (const permission of descriptor.requiredPermissions ?? []) {
       if (!document.permissions.includes(permission)) fail("COMPONENT_PERMISSION_MISSING", path, `Missing component permission: ${permission}`);
+      if (options.knownPermissions && !options.knownPermissions.has(permission)) fail("UNKNOWN_PERMISSION", path, `Unknown permission: ${permission}`);
     }
     const props = node.props ?? {};
     if (!isRecord(props)) fail("INVALID_PROPS", `${path}.props`, "Component props must be an object");
