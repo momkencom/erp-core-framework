@@ -7,6 +7,7 @@ Phase 3 establishes reusable, metadata-driven model contracts and safe query dom
 ### Packages
 - `@momken/metadata`: model/field contracts, validation, immutable registry and lifecycle sealing.
 - `@momken/domain`: bounded domain AST, metadata-aware validation, in-memory evaluator and parameterized PostgreSQL compiler.
+- `@momken/expression`: bounded expression AST and explicit allowlisted evaluator; no JavaScript source evaluation.
 
 ### Model metadata invariants
 - Model names are namespaced (for example `school.student`).
@@ -36,7 +37,9 @@ For tenant-scoped models, compilation requires a tenant ID and injects the tenan
 - Registry is sealed after built-in model registration.
 - PostgreSQL compiler uses quoted trusted identifiers and positional bind parameters.
 - Domain evaluator mirrors supported predicate semantics for tests and non-database policy checks.
-- Complexity is bounded to 20 levels and 500 nodes.
+- Domain complexity is bounded to 20 levels, 500 nodes, 2,000 values, 500 values per set predicate, and 4,096 characters per string value.
+- Expression complexity is bounded to 20 levels and 500 nodes, with a fixed function allowlist and bounded arguments/string literals.
+- API services expose metadata-aware domain compilation and safe expression evaluation to application services.
 
 ### Verification
 The Phase 3 integration suite covers:
@@ -46,13 +49,13 @@ The Phase 3 integration suite covers:
 - tenant/branch scope injection;
 - unknown and non-filterable field rejection;
 - operator/type validation;
-- in-memory tenant and branch isolation.
+- in-memory tenant and branch isolation;
+- allowlisted expression evaluation, arithmetic, conditional branches, and rejection of unknown fields/functions and division by zero.
 
 ### Deferred
 - Dynamic model extension and module-owned metadata migrations.
 - Relations and joins in domain compilation.
 - Record-rule composition and policy-aware repository adapters.
-- Safe expression AST and evaluator.
 - Field-level read/write enforcement.
 - Versioned metadata publishing and migration compatibility tooling.
 
