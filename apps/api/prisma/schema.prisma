@@ -13,6 +13,22 @@ enum CoreUserStatus {
   LOCKED
 }
 
+enum CoreConfigurationScope {
+  SYSTEM
+  MODULE
+  TENANT
+  COMPANY
+  BRANCH
+  USER
+}
+
+enum CoreSequenceScope {
+  SYSTEM
+  TENANT
+  COMPANY
+  BRANCH
+}
+
 enum CoreMembershipStatus {
   INVITED
   ACTIVE
@@ -235,4 +251,38 @@ model CoreMembershipBranch {
 
   @@unique([membershipId, branchId])
   @@index([branchId, tenantId])
+}
+
+model CoreConfiguration {
+  id        String                  @id @default(cuid())
+  scopeType CoreConfigurationScope
+  scopeId   String                  @default("")
+  module    String                  @default("")
+  key       String
+  value     Json?
+  secretRef String?
+  isSecret  Boolean                 @default(false)
+  isActive  Boolean                 @default(true)
+  version   Int                     @default(1)
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+
+  @@unique([scopeType, scopeId, module, key])
+  @@index([key, scopeType, isActive])
+}
+
+model CoreSequence {
+  id        String             @id @default(cuid())
+  scopeType CoreSequenceScope
+  scopeId   String             @default("")
+  code      String
+  nextValue BigInt             @default(1)
+  step      BigInt             @default(1)
+  prefix    String             @default("")
+  suffix    String             @default("")
+  padding   Int                @default(0)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@unique([scopeType, scopeId, code])
 }
