@@ -5,6 +5,7 @@ import { compileDomainToPostgres, DomainError, evaluateDomain } from "@momken/do
 import { createCoreModelRegistry } from "../src/metadata/core-models";
 import { MetadataService } from "../src/metadata/metadata.service";
 import { DomainService } from "../src/domain/domain.service";
+import { evaluateExpression, ExpressionError } from "@momken/expression";
 
 const studentModel = {
   name: "school.student",
@@ -156,4 +157,52 @@ test("API DomainService compiles only registered runtime models", () => {
   assert.match(compiled.sql, /"t"\."tenantId" = \$1/);
   assert.deepEqual(compiled.params, ["tenant-42", true]);
   assert.throws(() => service.compile("school.unknown", { kind: "and", terms: [] }, { tenantId: "tenant-42" }));
+});
+
+test("safe expression evaluator supports allowlisted functions and arithmetic", () => {
+  const expression = {
+    kind: "call" as const,
+    name: "concat" as const,
+    args: [
+      { kind: "field" as const, name: "name" },
+      { kind: "literal" as const, value: " / " },
+      {
+        kind: "call" as const,
+        name: "upper" as const,
+        args: [{ kind: "field" as const, name: "status" }],
+      },
+    ],
+  };
+  assert.equal(evaluateExpression(studentModel, expression, { name: "Amina", status: "active" }), "Amina / ACTIVE");
+
+  const arithmetic = {
+    kind: "call" as const,
+    name: "round" as const,
+    args: [{
+      kind: "binary" as const,
+      operator: "divide" as const,
+      left: { kind: "field" as const, name: "age" },
+      right: { kind: "literal" as const, value: 3 },
+    }, { kind: "literal" as const, value: 2 }],
+  };
+  assert.equal(evaluateExpression(studentModel, arithmetic, { age: 20 }), 6.67);
+});
+
+test("safe expression evaluator rejects unknown fields, inherited functions and division by zero", () => {
+  assert.throws(
+    () => evaluateExpression(studentModel, { kind: "field", name: "passwordHash" }, {}),
+    (error: unknown) => error instanceof ExpressionError && error.code === "UNKNOWN_FIELD",
+  );
+  assert.throws(
+    () => evaluateExpression(studentModel, { kind: "call", name: "constructor", args: [] }, {}),
+    (error: unknown) => error instanceof ExpressionError && error.code === "UNKNOWN_FUNCTION",
+  );
+  assert.throws(
+    () => evaluateExpression(studentModel, {
+      kind: "binary", operator: "divide",
+      left: { kind: "literal", value: 10 },
+      right: { kind: "literal", value: 0 },
+    }, {}),
+    (error: unknown) => error instanceof ExpressionError && error.code === "DIVISION_BY_ZERO",
+  );
 });
