@@ -175,16 +175,16 @@ ALTER TABLE "CoreGroupMember" ADD CONSTRAINT "CoreGroupMember_membershipId_fkey"
 ALTER TABLE "CoreRole" ADD CONSTRAINT "CoreRole_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreRolePermission" ADD CONSTRAINT "CoreRolePermission_roleId_fkey"
-  FOREIGN KEY ("roleId", "tenantId") REFERENCES "CoreRole"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreRolePermission" ADD CONSTRAINT "CoreRolePermission_permissionId_fkey"
   FOREIGN KEY ("permissionId") REFERENCES "CorePermission"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembershipRole" ADD CONSTRAINT "CoreMembershipRole_membershipId_fkey"
   FOREIGN KEY ("membershipId", "tenantId") REFERENCES "CoreMembership"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembershipRole" ADD CONSTRAINT "CoreMembershipRole_roleId_fkey"
-  FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("roleId", "tenantId") REFERENCES "CoreRole"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupRole" ADD CONSTRAINT "CoreGroupRole_groupId_fkey"
   FOREIGN KEY ("groupId", "tenantId") REFERENCES "CoreGroup"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupRole" ADD CONSTRAINT "CoreGroupRole_roleId_fkey"
-  FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("roleId", "tenantId") REFERENCES "CoreRole"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreSession" ADD CONSTRAINT "CoreSession_userId_fkey"
   FOREIGN KEY ("userId") REFERENCES "CoreUser"("id") ON DELETE CASCADE ON UPDATE CASCADE;
