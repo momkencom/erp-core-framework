@@ -165,7 +165,7 @@ ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_userId_fkey"
 ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_defaultBranchId_fkey"
-  FOREIGN KEY ("defaultBranchId", "tenantId") REFERENCES "CoreBranch"("id", "tenantId") ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY ("defaultBranchId", "tenantId") REFERENCES "CoreBranch"("id", "tenantId") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "CoreGroup" ADD CONSTRAINT "CoreGroup_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupMember" ADD CONSTRAINT "CoreGroupMember_groupId_fkey"
