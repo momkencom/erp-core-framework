@@ -49,7 +49,7 @@ function createDocument() {
     permissions: ["school.student.read"],
     state: { selectedStudentId: null },
     resources: { studentRows: { kind: "dataSource", reference: "students" } },
-    events: { rowClick: "openStudent" },
+    events: { row_click: "openStudent" },
     dataSources: {
       students: {
         model: "school.student",
