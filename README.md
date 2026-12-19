@@ -7,7 +7,8 @@ A reusable, metadata-driven enterprise ERP runtime built as a TypeScript modular
 - **Phase 0:** architecture, repository audit, decision log and prioritized backlog merged.
 - **Phase 1:** pnpm monorepo, Next.js web shell, NestJS API, PostgreSQL/Prisma, Redis, Docker Compose and CI foundation merged.
 - **Phase 2:** username/password authentication, sessions, tenant/branch context, role/group permissions, IAM administration APIs, PostgreSQL migrations, bootstrap command and integration tests merged.
-- **Phase 3:** static metadata registry, safe domain AST/compiler, and allowlisted expression evaluator are implemented on `feature/phase-3-metadata-domain`; CI verification and review are in progress.
+- **Phase 3:** static metadata registry, safe domain AST/compiler, and allowlisted expression evaluator merged.
+- **Phase 4:** scoped configuration, atomic sequences, and localization services are in active development on `feature/phase-4-enterprise-services`.
 
 The project is not yet production-ready. Dynamic model extension, a complete user invitation/recovery lifecycle, comprehensive audit events, HTTP-level security tests, record-rule repository enforcement, workflows and school business modules remain future work.
 
@@ -28,6 +29,9 @@ The project is not yet production-ready. Dynamic model extension, a complete use
 - `packages/metadata` — static model and field contracts
 - `packages/domain` — safe domain AST, validation and PostgreSQL compiler
 - `packages/expression` — bounded expression AST and safe allowlisted evaluator
+- `packages/configuration` — scoped configuration resolution and secret references
+- `packages/sequences` — atomic scoped sequence allocation
+- `packages/localization` — locale fallback, RTL/LTR and Intl formatting
 - `docs/` — architecture decisions, phase records and roadmap
 
 ## Local development
