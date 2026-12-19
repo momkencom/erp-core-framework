@@ -122,3 +122,24 @@ test("domain input size is bounded", () => {
     (error: unknown) => error instanceof DomainError && error.code === "INVALID_VALUE",
   );
 });
+
+test("metadata rejects duplicate physical tables and invalid relation targets", () => {
+  const registry = new ModelRegistry();
+  registry.register(studentModel);
+  assert.throws(
+    () => registry.register({ ...studentModel, name: "school.learner" }),
+    (error: unknown) => error instanceof MetadataError && error.code === "DUPLICATE_MODEL",
+  );
+  assert.throws(
+    () => registry.register({
+      ...studentModel,
+      name: "school.class",
+      tableName: "school_class",
+      fields: [
+        ...studentModel.fields,
+        { name: "homeroom", type: "relation" as const, relation: { model: "school.class; DROP TABLE", cardinality: "one" as const } },
+      ],
+    }),
+    (error: unknown) => error instanceof MetadataError && error.code === "INVALID_FIELD",
+  );
+});
