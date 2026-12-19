@@ -111,8 +111,11 @@ export class AuthService {
 
     const effectiveBranchId = branchId ?? membership.defaultBranchId ?? undefined;
     if (effectiveBranchId) {
-      const branch = await this.prisma.coreBranch.findFirst({ where: { id: effectiveBranchId, tenantId, isActive: true }, select: { id: true, name: true } });
-      if (!branch) throw new UnauthorizedException("Tenant membership or branch is not active");
+      const allowedBranch = await this.prisma.coreMembershipBranch.findFirst({
+        where: { membershipId: membership.id, branchId: effectiveBranchId, tenantId, branch: { isActive: true } },
+        select: { branch: { select: { id: true, name: true } } },
+      });
+      if (!allowedBranch) throw new UnauthorizedException("Tenant membership or branch is not active");
     }
 
     const [directAssignments, groupMemberships] = await Promise.all([
