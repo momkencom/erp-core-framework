@@ -119,6 +119,21 @@ export class IamService {
     return { success: true };
   }
 
+  async listGroups(tenantId: string) {
+    return this.prisma.coreGroup.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        description: true,
+        isActive: true,
+        _count: { select: { members: true, roles: true } },
+      },
+      orderBy: { code: "asc" },
+    });
+  }
+
   async createGroup(tenantId: string, input: { code: string; name: string; description?: string }) {
     return this.prisma.coreGroup.create({
       data: { tenantId, code: input.code.trim(), name: input.name.trim(), description: input.description?.trim() || null },
