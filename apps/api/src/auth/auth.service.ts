@@ -104,14 +104,14 @@ export class AuthService {
         tenantId,
         status: "ACTIVE",
         tenant: { isActive: true },
-        ...(branchId ? { defaultBranch: { is: { id: branchId, tenantId, isActive: true } } } : {}),
       },
       include: { tenant: true },
     });
     if (!membership) throw new UnauthorizedException("Tenant membership or branch is not active");
 
-    if (branchId) {
-      const branch = await this.prisma.coreBranch.findFirst({ where: { id: branchId, tenantId, isActive: true }, select: { id: true, name: true } });
+    const effectiveBranchId = branchId ?? membership.defaultBranchId ?? undefined;
+    if (effectiveBranchId) {
+      const branch = await this.prisma.coreBranch.findFirst({ where: { id: effectiveBranchId, tenantId, isActive: true }, select: { id: true, name: true } });
       if (!branch) throw new UnauthorizedException("Tenant membership or branch is not active");
     }
 
@@ -142,7 +142,7 @@ export class AuthService {
     return {
       membershipId: membership.id,
       tenant: { id: membership.tenant.id, slug: membership.tenant.slug, name: membership.tenant.name },
-      branchId: branchId ?? membership.defaultBranchId,
+      branchId: effectiveBranchId ?? null,
       roles: [...roleMap.values()],
       permissions: [...permissionKeys].sort(),
     };
