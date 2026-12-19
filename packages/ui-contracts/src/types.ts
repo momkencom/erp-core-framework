@@ -29,6 +29,7 @@ export interface UIComponentNode {
   readonly kind: "component";
   readonly id: string;
   readonly component: string;
+  readonly componentVersion: number;
   readonly props?: Readonly<Record<string, JsonValue>>;
   readonly slots?: Readonly<Record<string, readonly UINode[]>>;
   readonly children?: readonly UINode[];
@@ -60,6 +61,9 @@ export interface UIDocument {
     readonly layout: "single" | "split" | "dashboard";
   };
   readonly permissions: readonly string[];
+  readonly state?: Readonly<Record<string, JsonValue>>;
+  readonly resources?: Readonly<Record<string, { readonly kind: "dataSource" | "asset"; readonly reference: string }>>;
+  readonly events?: Readonly<Record<string, string>>;
   readonly dataSources: Readonly<Record<string, DataSourceDescriptor>>;
   readonly actions: Readonly<Record<string, UIActionDescriptor>>;
   readonly nodes: readonly UINode[];
