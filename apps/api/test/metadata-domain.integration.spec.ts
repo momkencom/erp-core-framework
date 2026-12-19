@@ -107,3 +107,18 @@ test("API boots with an immutable generic Core model catalog", () => {
   ]);
   assert.throws(() => registry.register(studentModel), MetadataError);
 });
+
+test("domain input size is bounded", () => {
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, {
+      kind: "predicate", field: "status", operator: "in", value: Array.from({ length: 501 }, () => "ACTIVE"),
+    }, { tenantId: "t1" }),
+    (error: unknown) => error instanceof DomainError && error.code === "INVALID_VALUE",
+  );
+  assert.throws(
+    () => compileDomainToPostgres(studentModel, {
+      kind: "predicate", field: "name", operator: "contains", value: "x".repeat(4097),
+    }, { tenantId: "t1" }),
+    (error: unknown) => error instanceof DomainError && error.code === "INVALID_VALUE",
+  );
+});
