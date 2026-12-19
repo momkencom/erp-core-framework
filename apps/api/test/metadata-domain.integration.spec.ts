@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { ModelRegistry, MetadataError } from "@momken/metadata";
 import { compileDomainToPostgres, DomainError, evaluateDomain } from "@momken/domain";
 import { createCoreModelRegistry } from "../src/metadata/core-models";
+import { MetadataService } from "../src/metadata/metadata.service";
+import { DomainService } from "../src/domain/domain.service";
 
 const studentModel = {
   name: "school.student",
@@ -142,4 +144,16 @@ test("metadata rejects duplicate physical tables and invalid relation targets", 
     }),
     (error: unknown) => error instanceof MetadataError && error.code === "INVALID_FIELD",
   );
+});
+
+test("API DomainService compiles only registered runtime models", () => {
+  const service = new DomainService(new MetadataService());
+  const compiled = service.compile(
+    "core.branch",
+    { kind: "predicate", field: "isActive", operator: "eq", value: true },
+    { tenantId: "tenant-42" },
+  );
+  assert.match(compiled.sql, /"t"\."tenantId" = \$1/);
+  assert.deepEqual(compiled.params, ["tenant-42", true]);
+  assert.throws(() => service.compile("school.unknown", { kind: "and", terms: [] }, { tenantId: "tenant-42" }));
 });
