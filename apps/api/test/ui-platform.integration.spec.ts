@@ -48,7 +48,7 @@ function createDocument() {
     page: { route: "/school/students", layout: "single" },
     permissions: ["school.student.read"],
     state: { selectedStudentId: null },
-    resources: { studentRows: { kind: "dataSource", reference: "students" } },
+    resources: { student_rows: { kind: "dataSource", reference: "students" } },
     events: { row_click: "open_student" },
     dataSources: {
       students: {
