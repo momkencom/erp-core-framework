@@ -42,3 +42,4 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm --filter @momken/api test:integration
+      - run: docker compose build
