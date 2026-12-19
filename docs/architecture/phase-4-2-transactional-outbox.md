@@ -25,7 +25,7 @@ Application services call `OutboxWriter.enqueue(tx, input)` using the same Prism
 
 The included `InProcessEventTransport` is a local adapter for this modular monolith. It is not an external broker. A future worker host can invoke `dispatchBatch`; no scheduler or automatic dispatch loop is enabled by this phase.
 
-Because a process can publish successfully and crash before marking the row delivered, duplicate delivery is possible. Consumers must wrap side effects in `InboxService.processOnce(consumer, eventId, idempotencyKey, handler)`. The inbox row and handler's database work commit in one transaction; duplicate keys are ignored, and handler failures roll back the inbox marker.
+Because a process can publish successfully and crash before marking the row delivered, duplicate delivery is possible. Consumers must wrap side effects in `InboxService.processOnce(consumer, eventId, idempotencyKey, handler)`. The inbox row and handler's database work commit in one transaction; duplicate keys are ignored, and handler failures roll back the inbox marker. Outbox payloads are durable data: never put passwords, tokens or secret values in them; include secret references only.
 
 ### Verification
 - idempotent enqueue returns the same event ID;
