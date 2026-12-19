@@ -45,12 +45,21 @@ CREATE TABLE "CoreNavigationItem" (
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "CoreNavigationItem_pkey" PRIMARY KEY ("id"),
-  CONSTRAINT "CoreNavigationItem_parent_fkey" FOREIGN KEY ("parentId") REFERENCES "CoreNavigationItem"("id") ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT "CoreNavigationItem_identity_check" CHECK ("module" ~ '^[a-z][a-z0-9_]*$' AND "key" ~ '^[a-z][a-z0-9_]*$'),
   CONSTRAINT "CoreNavigationItem_route_check" CHECK ("route" IS NULL OR ("route" LIKE '/%' AND "route" NOT LIKE '%..%' AND "route" NOT LIKE '%//%'))
 );
 CREATE UNIQUE INDEX "CoreNavigationItem_scope_module_key_key"
   ON "CoreNavigationItem"("scopeType", "scopeId", "module", "key");
+CREATE UNIQUE INDEX "CoreNavigationItem_id_scopeType_scopeId_module_key"
+  ON "CoreNavigationItem"("id", "scopeType", "scopeId", "module");
+ALTER TABLE "CoreNavigationItem"
+  ADD CONSTRAINT "CoreNavigationItem_parent_fkey"
+  FOREIGN KEY ("parentId", "scopeType", "scopeId", "module")
+  REFERENCES "CoreNavigationItem"("id", "scopeType", "scopeId", "module")
+  ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "CoreNavigationItem"
+  ADD CONSTRAINT "CoreNavigationItem_not_own_parent_check"
+  CHECK ("parentId" IS NULL OR "parentId" <> "id");
 CREATE INDEX "CoreNavigationItem_tree_idx"
   ON "CoreNavigationItem"("scopeType", "scopeId", "module", "parentId", "sortOrder");
 
@@ -81,6 +90,9 @@ CREATE TABLE "CoreUserPreference" (
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "CoreUserPreference_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "CoreUserPreference_locale_check" CHECK ("locale" ~ '^[a-z]{2,3}(-[A-Z]{2})?$'),
-  CONSTRAINT "CoreUserPreference_density_check" CHECK ("density" IN ('compact', 'comfortable', 'spacious'))
+  CONSTRAINT "CoreUserPreference_density_check" CHECK ("density" IN ('compact', 'comfortable', 'spacious')),
+  CONSTRAINT "CoreUserPreference_membership_fkey"
+    FOREIGN KEY ("userId", "tenantId") REFERENCES "CoreMembership"("userId", "tenantId")
+    ON DELETE CASCADE ON UPDATE CASCADE
 );
 CREATE UNIQUE INDEX "CoreUserPreference_tenantId_userId_key" ON "CoreUserPreference"("tenantId", "userId");
