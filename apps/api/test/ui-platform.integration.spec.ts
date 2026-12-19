@@ -94,7 +94,7 @@ test("UI document validates against trusted component and model registries", () 
 test("UI document rejects unsafe props, unknown components and component version drift", () => {
   const components = createComponents();
   const unsafe = createDocument();
-  unsafe.nodes[0].props.className = "bg-red-500";
+  (unsafe.nodes[0].props as Record<string, unknown>).className = "bg-red-500";
   assert.throws(
     () => validateUIDocument(unsafe, components, models),
     (error: unknown) => error instanceof UIValidationError && error.code === "UNSAFE_OR_UNKNOWN_PROP",
