@@ -2,6 +2,8 @@ import { UIContractError, type UIComponentDescriptor } from "./types";
 
 const COMPONENT_NAME = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9_-]*)+$/;
 const PROP_NAME = /^[a-zA-Z][a-zA-Z0-9]*$/;
+const SLOT_NAME = /^[a-z][a-zA-Z0-9]*$/;
+const PERMISSION = /^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)+$/;
 const FORBIDDEN_PROPS = new Set([
   "className", "style", "dangerouslySetInnerHTML", "innerHTML", "outerHTML", "srcDoc",
 ]);
@@ -20,8 +22,12 @@ export class UIComponentRegistry {
         descriptor.allowedProps.some((prop) => !PROP_NAME.test(prop) || FORBIDDEN_PROPS.has(prop) || /^on/i.test(prop))) {
       throw new UIContractError("INVALID_COMPONENT", `Component ${descriptor.name} declares an unsafe or duplicate prop`);
     }
-    if (new Set(descriptor.slots ?? []).size !== (descriptor.slots ?? []).length) {
-      throw new UIContractError("INVALID_COMPONENT", `Component ${descriptor.name} declares duplicate slots`);
+    if (new Set(descriptor.slots ?? []).size !== (descriptor.slots ?? []).length ||
+        (descriptor.slots ?? []).some((slot) => !SLOT_NAME.test(slot))) {
+      throw new UIContractError("INVALID_COMPONENT", `Component ${descriptor.name} declares invalid or duplicate slots`);
+    }
+    if ((descriptor.requiredPermissions ?? []).some((permission) => !PERMISSION.test(permission))) {
+      throw new UIContractError("INVALID_COMPONENT", `Component ${descriptor.name} declares an invalid permission key`);
     }
     this.components.set(descriptor.name, Object.freeze({
       ...descriptor,
