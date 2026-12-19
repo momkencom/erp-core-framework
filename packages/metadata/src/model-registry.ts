@@ -43,6 +43,9 @@ export class ModelRegistry {
     if (this.models.has(definition.name)) {
       throw new MetadataError("DUPLICATE_MODEL", `Model already registered: ${definition.name}`);
     }
+    if ([...this.models.values()].some((model) => model.tableName === definition.tableName)) {
+      throw new MetadataError("DUPLICATE_MODEL", `Table already registered: ${definition.tableName}`);
+    }
     assertIdentifier(definition.tableName, "tableName");
     assertIdentifier(definition.module, "module");
 
@@ -103,8 +106,11 @@ export class ModelRegistry {
       throw new MetadataError("INVALID_FIELD", `Non-enum field ${field.name} cannot declare enumValues`);
     }
 
-    if (field.type === "relation" && !field.relation) {
-      throw new MetadataError("INVALID_FIELD", `Relation field ${field.name} requires relation metadata`);
+    if (field.type === "relation") {
+      if (!field.relation || !MODEL_NAME.test(field.relation.model) || !["one", "many"].includes(field.relation.cardinality)) {
+        throw new MetadataError("INVALID_FIELD", `Relation field ${field.name} requires valid relation metadata`);
+      }
+      if (field.relation.foreignKey) assertIdentifier(field.relation.foreignKey, "relation foreignKey");
     }
     if (field.type !== "relation" && field.relation) {
       throw new MetadataError("INVALID_FIELD", `Non-relation field ${field.name} cannot declare relation metadata`);
