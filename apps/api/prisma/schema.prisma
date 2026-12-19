@@ -76,6 +76,7 @@ model CoreBranch {
   updatedAt   DateTime         @updatedAt
   tenant      CoreTenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   memberships CoreMembership[] @relation("MembershipDefaultBranch")
+  allowedMemberships CoreMembershipBranch[]
 
   @@unique([tenantId, code])
   @@unique([id, tenantId])
@@ -96,6 +97,7 @@ model CoreMembership {
   defaultBranch   CoreBranch?          @relation("MembershipDefaultBranch", fields: [defaultBranchId, tenantId], references: [id, tenantId], onDelete: Restrict)
   groupMembers    CoreGroupMember[]
   roleAssignments CoreMembershipRole[]
+  allowedBranches CoreMembershipBranch[]
 
   @@unique([userId, tenantId])
   @@unique([id, tenantId])
@@ -220,4 +222,17 @@ model CoreSession {
 
   @@index([userId, expiresAt])
   @@index([expiresAt, revokedAt])
+}
+
+model CoreMembershipBranch {
+  id           String         @id @default(cuid())
+  membershipId String
+  branchId     String
+  tenantId     String
+  createdAt    DateTime       @default(now())
+  membership   CoreMembership @relation(fields: [membershipId, tenantId], references: [id, tenantId], onDelete: Cascade)
+  branch       CoreBranch     @relation(fields: [branchId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  @@unique([membershipId, branchId])
+  @@index([branchId, tenantId])
 }
