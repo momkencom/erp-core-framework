@@ -59,6 +59,7 @@ CREATE TABLE "CoreGroupMember" (
   "id" TEXT NOT NULL,
   "groupId" TEXT NOT NULL,
   "membershipId" TEXT NOT NULL,
+  "tenantId" TEXT NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "CoreGroupMember_pkey" PRIMARY KEY ("id")
 );
@@ -99,6 +100,7 @@ CREATE TABLE "CoreMembershipRole" (
   "id" TEXT NOT NULL,
   "membershipId" TEXT NOT NULL,
   "roleId" TEXT NOT NULL,
+  "tenantId" TEXT NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "CoreMembershipRole_pkey" PRIMARY KEY ("id")
 );
@@ -107,6 +109,7 @@ CREATE TABLE "CoreGroupRole" (
   "id" TEXT NOT NULL,
   "groupId" TEXT NOT NULL,
   "roleId" TEXT NOT NULL,
+  "tenantId" TEXT NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "CoreGroupRole_pkey" PRIMARY KEY ("id")
 );
@@ -128,16 +131,20 @@ CREATE UNIQUE INDEX "CoreUser_usernameNormalized_key" ON "CoreUser"("usernameNor
 CREATE INDEX "CoreUser_status_idx" ON "CoreUser"("status");
 CREATE INDEX "CoreUser_email_idx" ON "CoreUser"("email");
 CREATE UNIQUE INDEX "CoreBranch_tenantId_code_key" ON "CoreBranch"("tenantId", "code");
+CREATE UNIQUE INDEX "CoreBranch_id_tenantId_key" ON "CoreBranch"("id", "tenantId");
 CREATE INDEX "CoreBranch_tenantId_isActive_idx" ON "CoreBranch"("tenantId", "isActive");
 CREATE UNIQUE INDEX "CoreMembership_userId_tenantId_key" ON "CoreMembership"("userId", "tenantId");
+CREATE UNIQUE INDEX "CoreMembership_id_tenantId_key" ON "CoreMembership"("id", "tenantId");
 CREATE INDEX "CoreMembership_tenantId_status_idx" ON "CoreMembership"("tenantId", "status");
 CREATE INDEX "CoreMembership_userId_status_idx" ON "CoreMembership"("userId", "status");
 CREATE INDEX "CoreMembership_defaultBranchId_idx" ON "CoreMembership"("defaultBranchId");
 CREATE UNIQUE INDEX "CoreGroup_tenantId_code_key" ON "CoreGroup"("tenantId", "code");
+CREATE UNIQUE INDEX "CoreGroup_id_tenantId_key" ON "CoreGroup"("id", "tenantId");
 CREATE INDEX "CoreGroup_tenantId_isActive_idx" ON "CoreGroup"("tenantId", "isActive");
 CREATE UNIQUE INDEX "CoreGroupMember_groupId_membershipId_key" ON "CoreGroupMember"("groupId", "membershipId");
 CREATE INDEX "CoreGroupMember_membershipId_idx" ON "CoreGroupMember"("membershipId");
 CREATE UNIQUE INDEX "CoreRole_tenantId_code_key" ON "CoreRole"("tenantId", "code");
+CREATE UNIQUE INDEX "CoreRole_id_tenantId_key" ON "CoreRole"("id", "tenantId");
 CREATE INDEX "CoreRole_tenantId_isActive_idx" ON "CoreRole"("tenantId", "isActive");
 CREATE UNIQUE INDEX "CorePermission_key_key" ON "CorePermission"("key");
 CREATE INDEX "CorePermission_module_resource_action_idx" ON "CorePermission"("module", "resource", "action");
@@ -158,25 +165,25 @@ ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_userId_fkey"
 ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembership" ADD CONSTRAINT "CoreMembership_defaultBranchId_fkey"
-  FOREIGN KEY ("defaultBranchId") REFERENCES "CoreBranch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY ("defaultBranchId", "tenantId") REFERENCES "CoreBranch"("id", "tenantId") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "CoreGroup" ADD CONSTRAINT "CoreGroup_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupMember" ADD CONSTRAINT "CoreGroupMember_groupId_fkey"
-  FOREIGN KEY ("groupId") REFERENCES "CoreGroup"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("groupId", "tenantId") REFERENCES "CoreGroup"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupMember" ADD CONSTRAINT "CoreGroupMember_membershipId_fkey"
-  FOREIGN KEY ("membershipId") REFERENCES "CoreMembership"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("membershipId", "tenantId") REFERENCES "CoreMembership"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreRole" ADD CONSTRAINT "CoreRole_tenantId_fkey"
   FOREIGN KEY ("tenantId") REFERENCES "CoreTenant"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreRolePermission" ADD CONSTRAINT "CoreRolePermission_roleId_fkey"
-  FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("roleId", "tenantId") REFERENCES "CoreRole"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreRolePermission" ADD CONSTRAINT "CoreRolePermission_permissionId_fkey"
   FOREIGN KEY ("permissionId") REFERENCES "CorePermission"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembershipRole" ADD CONSTRAINT "CoreMembershipRole_membershipId_fkey"
-  FOREIGN KEY ("membershipId") REFERENCES "CoreMembership"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("membershipId", "tenantId") REFERENCES "CoreMembership"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreMembershipRole" ADD CONSTRAINT "CoreMembershipRole_roleId_fkey"
   FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupRole" ADD CONSTRAINT "CoreGroupRole_groupId_fkey"
-  FOREIGN KEY ("groupId") REFERENCES "CoreGroup"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  FOREIGN KEY ("groupId", "tenantId") REFERENCES "CoreGroup"("id", "tenantId") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreGroupRole" ADD CONSTRAINT "CoreGroupRole_roleId_fkey"
   FOREIGN KEY ("roleId") REFERENCES "CoreRole"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "CoreSession" ADD CONSTRAINT "CoreSession_userId_fkey"
