@@ -1,4 +1,4 @@
-import { validateDomain } from "@momken/domain";
+import { compileDomainToPostgres } from "@momken/domain";
 import type { ModelRegistry } from "@momken/metadata";
 import { UIComponentRegistry } from "@momken/ui-contracts";
 import type { UIDocument, UINode } from "@momken/ui-contracts";
@@ -107,7 +107,7 @@ export function validateUIDocument(
     if (source.pageSize !== undefined && (!Number.isInteger(source.pageSize) || source.pageSize < 1 || source.pageSize > 200)) {
       fail("INVALID_PAGE_SIZE", path, "Data source page size must be between 1 and 200");
     }
-    validateDomain(model, source.domain);
+    compileDomainToPostgres(model, source.domain, model.tenantScoped ? { tenantId: "__ui_validation__" } : {});
   }
 
   for (const [name, action] of Object.entries(document.actions)) {
