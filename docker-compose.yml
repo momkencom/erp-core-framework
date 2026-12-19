@@ -27,6 +27,7 @@ services:
     environment:
       NODE_ENV: production
       API_PORT: "3001"
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://erp.dev.momken.com}
       DATABASE_URL: ${DATABASE_URL:?Set_DATABASE_URL_in_Coolify}
       REDIS_URL: redis://redis:6379
     expose: ["3001"]
