@@ -137,3 +137,29 @@ test("inbox processing is idempotent and failed handlers roll back their dedupli
   const retry = await inbox.processOnce(consumer, `event-retry-${suffix}`, retryKey, async () => "retried");
   assert.deepEqual(retry, { processed: true, result: "retried" });
 });
+
+test("expired leases at the attempt limit are recovered into the dead-letter state", async () => {
+  const idempotencyKey = `outbox-expired-${suffix}`;
+  keys.push(idempotencyKey);
+  const event = await prisma.coreOutboxEvent.create({
+    data: {
+      eventType: "school.student.expired",
+      aggregateType: "school.student",
+      aggregateId: `student-expired-${suffix}`,
+      payload: { retry: false },
+      idempotencyKey,
+      status: "PROCESSING",
+      attempts: 1,
+      maxAttempts: 1,
+      lockedAt: new Date(Date.now() - 180_000),
+      lockToken: "expired-worker-token",
+    },
+  });
+  const worker = new OutboxWorkerService(prisma as unknown as PrismaService, new InProcessEventTransport());
+  const result = await worker.dispatchBatch(5);
+  const recovered = await prisma.coreOutboxEvent.findUniqueOrThrow({ where: { id: event.id } });
+  assert.equal(result.claimed, 0);
+  assert.equal(recovered.status, "DEAD");
+  assert.equal(recovered.lockToken, null);
+  assert.equal(recovered.lastError, "MAX_ATTEMPTS_EXCEEDED");
+});
