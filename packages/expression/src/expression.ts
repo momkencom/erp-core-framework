@@ -83,7 +83,7 @@ function validateNode(model: ModelDefinition, node: unknown, depth: number, budg
       validateNode(model, node.otherwise, depth + 1, budget);
       return;
     case "call": {
-      if (typeof node.name !== "string" || !(node.name in functionArity)) {
+      if (typeof node.name !== "string" || !Object.prototype.hasOwnProperty.call(functionArity, node.name)) {
         throw new ExpressionError("UNKNOWN_FUNCTION", "Function is not in the safe allowlist");
       }
       if (!Array.isArray(node.args) || node.args.length > MAX_ARGUMENTS) {
