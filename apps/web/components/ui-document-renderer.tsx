@@ -83,7 +83,7 @@ export function UIDocumentRenderer({
         return <div key={key} className={`flex ${horizontal ? "flex-row flex-wrap" : "flex-col"} ${gap}`}>{children}</div>;
       }
       case "ui.button":
-        if (!actionAllowed || !actionKey || !onAction) return null;
+        if (!actionAllowed || !actionKey || !action || !onAction) return null;
         return (
           <button key={key} type="button" onClick={() => onAction(actionKey)}
             className={`inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${props.variant === "outline" ? "border border-white/20 text-white hover:bg-white/10" : "bg-cyan-300 text-slate-950 hover:bg-cyan-200"}`}>
