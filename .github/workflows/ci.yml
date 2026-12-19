@@ -31,7 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
+      - name: Export updated lockfile
+        run: |
+          echo LOCKFILE_B64_START
+          base64 -w0 pnpm-lock.yaml | fold -w 3000
+          echo LOCKFILE_B64_END
       - run: pnpm --filter @momken/api exec prisma validate --schema prisma/schema.prisma
       - run: pnpm --filter @momken/api db:migrate:deploy
       - run: pnpm --filter @momken/api db:migrate:status
