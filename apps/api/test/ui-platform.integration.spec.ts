@@ -49,7 +49,7 @@ function createDocument() {
     permissions: ["school.student.read"],
     state: { selectedStudentId: null },
     resources: { studentRows: { kind: "dataSource", reference: "students" } },
-    events: { row_click: "openStudent" },
+    events: { row_click: "open_student" },
     dataSources: {
       students: {
         model: "school.student",
@@ -64,7 +64,7 @@ function createDocument() {
       },
     },
     actions: {
-      openStudent: {
+      open_student: {
         kind: "API_ACTION",
         permission: "school.student.read",
         label: { ar: "فتح", en: "Open" },
@@ -76,7 +76,7 @@ function createDocument() {
       id: "student_table",
       component: "ui.table",
       componentVersion: 1,
-      props: { dataSource: "students", action: "openStudent", compact: true },
+      props: { dataSource: "students", action: "open_student", compact: true },
       slots: {
         toolbar: [{ kind: "text", id: "toolbar_label", value: { ar: "قائمة الطلاب", en: "Student list" } }],
       },
