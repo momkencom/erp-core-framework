@@ -128,7 +128,7 @@ test("UI document rejects unknown model fields, undeclared actions and permissio
   missingPermission.permissions = [];
   assert.throws(
     () => validateUIDocument(missingPermission, createComponents(), models),
-    (error: unknown) => error instanceof UIValidationError && error.code === "COMPONENT_PERMISSION_MISSING",
+    (error: unknown) => error instanceof UIValidationError && error.code === "ACTION_PERMISSION_MISSING",
   );
 });
 
