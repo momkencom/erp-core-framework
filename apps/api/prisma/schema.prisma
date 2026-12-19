@@ -426,5 +426,5 @@ model CoreUserPreference {
   updatedAt DateTime           @updatedAt
   membership CoreMembership   @relation(fields: [userId, tenantId], references: [userId, tenantId], onDelete: Cascade)
 
-  @@unique([tenantId, userId])
+  @@unique([userId, tenantId])
 }
