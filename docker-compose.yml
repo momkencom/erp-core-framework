@@ -19,7 +19,7 @@ services:
       - traefik.http.routers.momken-erp-web.tls=true
       - traefik.http.routers.momken-erp-web.tls.certresolver=letsencrypt
       - traefik.http.services.momken-erp-web.loadbalancer.server.port=3000
-    networks: [momken-erp]
+    networks: [momken-erp, coolify]
   api:
     build:
       context: .
@@ -28,7 +28,7 @@ services:
     environment:
       NODE_ENV: production
       API_PORT: "3001"
-      DATABASE_URL: \u0024{DATABASE_URL:-postgresql://momken:change-this-development-password@postgres:5432/momken_erp?schema=public}
+      DATABASE_URL: \u0024{DATABASE_URL:?Set_DATABASE_URL_in_Coolify}
       REDIS_URL: \u0024{REDIS_URL:-redis://redis:6379}
     expose: ["3001"]
     depends_on:
@@ -49,7 +49,7 @@ services:
     environment:
       POSTGRES_DB: \u0024{POSTGRES_DB:-momken_erp}
       POSTGRES_USER: \u0024{POSTGRES_USER:-momken}
-      POSTGRES_PASSWORD: \u0024{POSTGRES_PASSWORD:-change-this-development-password}
+      POSTGRES_PASSWORD: \u0024{POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_Coolify}
     volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \u0024{POSTGRES_USER:-momken} -d \u0024{POSTGRES_DB:-momken_erp}"]
@@ -71,6 +71,8 @@ services:
 networks:
   momken-erp:
     driver: bridge
+  coolify:
+    external: true
 volumes:
   postgres_data:
   redis_data:

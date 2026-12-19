@@ -18,7 +18,7 @@
 
 ## Development startup
 
-1. Copy .env.example to .env and change the development database password.
+1. Copy .env.example to .env and replace the placeholder secret values.
 2. Run docker compose up --build.
 3. Open the web app on port 3000 and API health on port 3001.
 
