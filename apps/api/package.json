@@ -33,7 +33,8 @@
     "@momken/expression": "workspace:*",
     "@momken/configuration": "workspace:*",
     "@momken/sequences": "workspace:*",
-    "@momken/localization": "workspace:*"
+    "@momken/localization": "workspace:*",
+    "@momken/events": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
