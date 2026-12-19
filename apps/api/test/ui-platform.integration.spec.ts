@@ -68,7 +68,7 @@ function createDocument() {
         kind: "API_ACTION",
         permission: "school.student.read",
         label: { ar: "فتح", en: "Open" },
-        parameters: { studentId: "string" },
+        parameters: { student_id: "string" },
       },
     },
     nodes: [{
