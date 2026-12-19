@@ -1,6 +1,6 @@
 import { SequenceError, type SequenceDefinition, type SequenceStore } from "./types";
 
-const CODE_PATTERN = /^[A-Z][A-Z0-9_]{1,63}$/;
+const CODE_PATTERN = /^[A-Z][A-Z0-9_]{0,63}$/;
 
 export class SequenceService {
   constructor(private readonly store: SequenceStore) {}
