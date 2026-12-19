@@ -95,4 +95,4 @@ CREATE TABLE "CoreUserPreference" (
     FOREIGN KEY ("userId", "tenantId") REFERENCES "CoreMembership"("userId", "tenantId")
     ON DELETE CASCADE ON UPDATE CASCADE
 );
-CREATE UNIQUE INDEX "CoreUserPreference_tenantId_userId_key" ON "CoreUserPreference"("tenantId", "userId");
+CREATE UNIQUE INDEX "CoreUserPreference_userId_tenantId_key" ON "CoreUserPreference"("userId", "tenantId");
