@@ -50,6 +50,22 @@ test("configuration resolver applies scope precedence and returns secret referen
     assert.equal(resolved.scopeType, "USER");
   }
 
+  const branchValue = await resolver.get(configKey, { module: "school", tenantId, branchId });
+  assert.equal(branchValue?.kind, "value");
+  if (branchValue?.kind === "value") {
+    assert.equal(branchValue.value, false);
+    assert.equal(branchValue.scopeType, "BRANCH");
+  }
+  const tenantValue = await resolver.get(configKey, { module: "school", tenantId });
+  assert.equal(tenantValue?.kind, "value");
+  if (tenantValue?.kind === "value") assert.equal(tenantValue.scopeType, "TENANT");
+  const moduleValue = await resolver.get(configKey, { module: "school" });
+  assert.equal(moduleValue?.kind, "value");
+  if (moduleValue?.kind === "value") assert.equal(moduleValue.scopeType, "MODULE");
+  const systemValue = await resolver.get(configKey, {});
+  assert.equal(systemValue?.kind, "value");
+  if (systemValue?.kind === "value") assert.equal(systemValue.scopeType, "SYSTEM");
+
   const secret = await resolver.get(secretKey, context);
   assert.deepEqual(secret, {
     kind: "secret",
