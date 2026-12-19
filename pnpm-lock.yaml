@@ -31,6 +31,12 @@ importers:
       '@momken/sequences':
         specifier: workspace:*
         version: link:../../packages/sequences
+      '@momken/ui-contracts':
+        specifier: workspace:*
+        version: link:../../packages/ui-contracts
+      '@momken/ui-platform':
+        specifier: workspace:*
+        version: link:../../packages/ui-platform
       '@nestjs/common':
         specifier: ^11.0.0
         version: 11.2.14(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -181,6 +187,35 @@ importers:
         version: 5.9.3
 
   packages/sequences:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/ui-contracts:
+    dependencies:
+      '@momken/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@momken/localization':
+        specifier: workspace:*
+        version: link:../localization
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/ui-platform:
+    dependencies:
+      '@momken/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@momken/metadata':
+        specifier: workspace:*
+        version: link:../metadata
+      '@momken/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
     devDependencies:
       typescript:
         specifier: ^5.9.0

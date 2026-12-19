@@ -34,7 +34,9 @@
     "@momken/configuration": "workspace:*",
     "@momken/sequences": "workspace:*",
     "@momken/localization": "workspace:*",
-    "@momken/events": "workspace:*"
+    "@momken/events": "workspace:*",
+    "@momken/ui-contracts": "workspace:*",
+    "@momken/ui-platform": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",

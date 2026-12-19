@@ -1,0 +1,15 @@
+{
+  "name": "@momken/ui-platform",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "require": "./dist/index.js" } },
+  "dependencies": {
+    "@momken/ui-contracts": "workspace:*",
+    "@momken/metadata": "workspace:*",
+    "@momken/domain": "workspace:*"
+  },
+  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit" },
+  "devDependencies": { "typescript": "^5.9.0" }
+}

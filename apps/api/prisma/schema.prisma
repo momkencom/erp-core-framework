@@ -22,6 +22,35 @@ enum CoreConfigurationScope {
   USER
 }
 
+enum CoreUIDocumentScope {
+  SYSTEM
+  TENANT
+}
+
+enum CoreUIDocumentStatus {
+  DRAFT
+  VALIDATED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CoreNavigationScope {
+  SYSTEM
+  TENANT
+}
+
+enum CoreUIThemeScope {
+  SYSTEM
+  TENANT
+  USER
+}
+
+enum CoreUserDirection {
+  AUTO
+  LTR
+  RTL
+}
+
 enum CoreOutboxStatus {
   PENDING
   PROCESSING
@@ -121,6 +150,7 @@ model CoreMembership {
   groupMembers    CoreGroupMember[]
   roleAssignments CoreMembershipRole[]
   allowedBranches CoreMembershipBranch[]
+  preference      CoreUserPreference?
 
   @@unique([userId, tenantId])
   @@unique([id, tenantId])
@@ -327,4 +357,74 @@ model CoreInboxMessage {
 
   @@unique([consumer, idempotencyKey])
   @@index([eventId])
+}
+
+model CoreUIDocument {
+  id          String                @id @default(cuid())
+  scopeType   CoreUIDocumentScope
+  scopeId     String                @default("")
+  module      String
+  documentKey String
+  version     Int                   @default(1)
+  status      CoreUIDocumentStatus  @default(DRAFT)
+  definition  Json
+  checksum    String?
+  createdBy   String
+  publishedAt DateTime?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@unique([scopeType, scopeId, module, documentKey, version])
+  @@index([scopeType, scopeId, module, documentKey, status])
+}
+
+model CoreNavigationItem {
+  id                  String               @id @default(cuid())
+  scopeType           CoreNavigationScope
+  scopeId             String               @default("")
+  module              String
+  key                 String
+  parentId            String?
+  label               Json
+  icon                String?
+  route               String?
+  sortOrder           Int                  @default(0)
+  requiredPermissions String[]             @default([])
+  isActive            Boolean              @default(true)
+  parent              CoreNavigationItem?  @relation("CoreNavigationTree", fields: [parentId, scopeType, scopeId, module], references: [id, scopeType, scopeId, module], onDelete: Cascade)
+  children            CoreNavigationItem[] @relation("CoreNavigationTree")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@unique([scopeType, scopeId, module, key])
+  @@unique([id, scopeType, scopeId, module])
+  @@index([scopeType, scopeId, module, parentId, sortOrder])
+}
+
+model CoreUITheme {
+  id        String           @id @default(cuid())
+  scopeType CoreUIThemeScope
+  scopeId   String           @default("")
+  key       String
+  tokens    Json
+  version   Int              @default(1)
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([scopeType, scopeId, key])
+}
+
+model CoreUserPreference {
+  id        String             @id @default(cuid())
+  tenantId  String
+  userId    String
+  locale    String             @default("en")
+  themeKey  String?
+  direction CoreUserDirection  @default(AUTO)
+  density   String             @default("comfortable")
+  updatedAt DateTime           @updatedAt
+  membership CoreMembership   @relation(fields: [userId, tenantId], references: [userId, tenantId], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
 }
