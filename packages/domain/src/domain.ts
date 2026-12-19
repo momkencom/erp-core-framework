@@ -10,6 +10,9 @@ import {
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const MAX_DEPTH = 20;
 const MAX_NODES = 500;
+const MAX_DOMAIN_VALUES = 2_000;
+const MAX_SET_VALUES = 500;
+const MAX_STRING_VALUE_LENGTH = 4_096;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -24,7 +27,9 @@ function validateScalar(field: FieldDefinition, value: unknown): void {
   switch (field.type) {
     case "string":
     case "text":
-      if (typeof value !== "string") throw new DomainError("INVALID_VALUE", `Field ${field.name} expects a string`);
+      if (typeof value !== "string" || value.length > MAX_STRING_VALUE_LENGTH) {
+        throw new DomainError("INVALID_VALUE", `Field ${field.name} expects a string of at most ${MAX_STRING_VALUE_LENGTH} characters`);
+      }
       return;
     case "integer":
       if (typeof value !== "number" || !Number.isSafeInteger(value)) throw new DomainError("INVALID_VALUE", `Field ${field.name} expects a safe integer`);
@@ -78,7 +83,9 @@ function validatePredicate(model: ModelDefinition, node: Record<string, unknown>
     return;
   }
   if (op === "in" || op === "notIn") {
-    if (!Array.isArray(value)) throw new DomainError("INVALID_VALUE", `${op} requires an array`);
+    if (!Array.isArray(value) || value.length > MAX_SET_VALUES) {
+      throw new DomainError("INVALID_VALUE", `${op} requires an array of at most ${MAX_SET_VALUES} values`);
+    }
     for (const item of value) validateScalar(field, item);
     return;
   }
@@ -103,6 +110,7 @@ function validatePredicate(model: ModelDefinition, node: Record<string, unknown>
 
 export function validateDomain(model: ModelDefinition, domain: unknown): asserts domain is DomainNode {
   let nodes = 0;
+  let values = 0;
   const visit = (node: unknown, depth: number): void => {
     nodes += 1;
     if (nodes > MAX_NODES || depth > MAX_DEPTH) throw new DomainError("DOMAIN_TOO_COMPLEX", "Domain exceeds complexity limits");
@@ -110,6 +118,8 @@ export function validateDomain(model: ModelDefinition, domain: unknown): asserts
     switch (node.kind) {
       case "predicate":
         validatePredicate(model, node);
+        values += Array.isArray(node.value) ? node.value.length : node.value === undefined ? 0 : 1;
+        if (values > MAX_DOMAIN_VALUES) throw new DomainError("DOMAIN_TOO_COMPLEX", "Domain contains too many values");
         return;
       case "and":
       case "or":
