@@ -27,7 +27,7 @@ function localized(value: unknown, locale: string): string {
 function scalar(value: JsonValue | undefined): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return String(value);
-  return JSON.stringify(value);
+  return JSON.stringify(value) ?? "";
 }
 
 function safeProps(node: Extract<UINode, { kind: "component" }>): Record<string, JsonValue> | null {
@@ -61,7 +61,6 @@ export function UIDocumentRenderer({
     if (!props) return null;
     const children = node.children?.map((child, index) => renderNode(child, `${node.id}:${index}`));
     const slots = node.slots ?? {};
-    const renderSlot = (name: string) => slots[name]?.map((child, index) => renderNode(child, `${node.id}:${name}:${index}`));
     const actionKey = typeof props.action === "string" ? props.action : undefined;
     const action = actionKey ? document.actions[actionKey] : undefined;
     const actionAllowed = Boolean(action && grantedPermissions.has(action.permission));
