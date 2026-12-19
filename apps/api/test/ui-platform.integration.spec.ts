@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ModelRegistry } from "@momken/metadata";
-import { UIComponentRegistry } from "@momken/ui-contracts";
+import { createCoreUIComponentRegistry, UIComponentRegistry } from "@momken/ui-contracts";
 import { UIValidationError, validateUIDocument } from "@momken/ui-platform";
 
 const models = new ModelRegistry();
@@ -148,4 +148,17 @@ test("UI document rejects unsafe routes, duplicate node IDs and unregistered per
     () => validateUIDocument(createDocument(), createComponents(), models, { knownPermissions: new Set() }),
     (error: unknown) => error instanceof UIValidationError && error.code === "UNKNOWN_PERMISSION",
   );
+});
+
+test("core UI component registry is sealed and exposes only versioned built-ins", () => {
+  const registry = createCoreUIComponentRegistry();
+  assert.equal(registry.isSealed(), true);
+  assert.deepEqual(registry.list().map((component) => component.name), [
+    "ui.text",
+    "ui.card",
+    "ui.stack",
+    "ui.button",
+    "ui.table",
+  ]);
+  assert.throws(() => registry.register({ name: "ui.inject", version: 1, allowedProps: [] }));
 });
