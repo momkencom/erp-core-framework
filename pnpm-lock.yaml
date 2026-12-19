@@ -13,6 +13,9 @@ importers:
       '@momken/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@momken/expression':
+        specifier: workspace:*
+        version: link:../../packages/expression
       '@momken/metadata':
         specifier: workspace:*
         version: link:../../packages/metadata
@@ -122,6 +125,16 @@ importers:
         version: 5.9.3
 
   packages/domain:
+    dependencies:
+      '@momken/metadata':
+        specifier: workspace:*
+        version: link:../metadata
+    devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
+  packages/expression:
     dependencies:
       '@momken/metadata':
         specifier: workspace:*
