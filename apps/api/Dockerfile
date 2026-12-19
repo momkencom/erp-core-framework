@@ -6,6 +6,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY packages/ packages/
 RUN pnpm install --frozen-lockfile --filter @momken/api...
 COPY . .
+RUN pnpm build:packages
 RUN pnpm --filter @momken/api db:generate
 RUN pnpm --filter @momken/api build
 ENV NODE_ENV=production
