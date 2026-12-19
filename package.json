@@ -12,6 +12,6 @@
     "typecheck": "pnpm build:packages && pnpm --filter @momken/api db:generate && pnpm --filter @momken/api typecheck && pnpm --filter @momken/web typecheck",
     "db:generate": "pnpm --filter @momken/api db:generate",
     "db:push": "pnpm --filter @momken/api db:push",
-    "build:packages": "pnpm --filter @momken/metadata build && pnpm --filter @momken/domain build"
+    "build:packages": "pnpm --filter @momken/metadata build && pnpm --filter @momken/domain build && pnpm --filter @momken/expression build"
   }
 }
