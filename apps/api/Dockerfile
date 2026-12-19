@@ -9,4 +9,4 @@ RUN pnpm --filter @momken/api db:generate
 RUN pnpm --filter @momken/api build
 ENV NODE_ENV=production
 EXPOSE 3001
-CMD ["sh", "-c", "pnpm --filter @momken/api db:push && pnpm --filter @momken/api start:prod"]
+CMD ["sh", "-c", "pnpm --filter @momken/api db:migrate:deploy && pnpm --filter @momken/api start:prod"]

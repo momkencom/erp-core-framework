@@ -3,9 +3,26 @@ on:
   pull_request:
   push:
     branches: [main, "feature/**"]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://momken:ci-password@localhost:5432/momken_ci?schema=public
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: momken
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: momken_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U momken -d momken_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -14,6 +31,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @momken/api exec prisma validate --schema prisma/schema.prisma
+      - run: pnpm --filter @momken/api db:migrate:deploy
+      - run: pnpm --filter @momken/api db:migrate:status
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm --filter @momken/api test:integration
