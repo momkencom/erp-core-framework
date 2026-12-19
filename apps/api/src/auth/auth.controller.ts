@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 import { SessionAuthGuard } from "./session-auth.guard";
+import { TenantContextGuard } from "./tenant-context.guard";
 
 const COOKIE_NAME = "momken_session";
 const COOKIE_MAX_AGE = 12 * 60 * 60 * 1000;
@@ -32,6 +33,12 @@ export class AuthController {
   @UseGuards(SessionAuthGuard)
   me(@Req() request: Request & { authContext?: unknown }) {
     return request.authContext;
+  }
+
+  @Post("context")
+  @UseGuards(SessionAuthGuard, TenantContextGuard)
+  context(@Req() request: Request & { authContext?: { tenantContext?: unknown } }) {
+    return request.authContext?.tenantContext;
   }
 
   private readCookie(request: Request): string | undefined {
