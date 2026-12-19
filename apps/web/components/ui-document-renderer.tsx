@@ -72,8 +72,8 @@ export function UIDocumentRenderer({
       case "ui.card":
         return (
           <section key={key} className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
-            {typeof props.title === "string" && <h2 className="text-base font-semibold text-white">{props.title}</h2>}
-            {typeof props.description === "string" && <p className="mt-2 text-sm text-slate-400">{props.description}</p>}
+            {props.title !== undefined && <h2 className="text-base font-semibold text-white">{localized(props.title, document.locale)}</h2>}
+            {props.description !== undefined && <p className="mt-2 text-sm text-slate-400">{localized(props.description, document.locale)}</p>}
             {children}
           </section>
         );
@@ -106,7 +106,7 @@ export function UIDocumentRenderer({
                 {rows.map((row, index) => (
                   <tr key={scalar(row.id) === "—" ? index : scalar(row.id)} className="text-slate-200">
                     {source.fields.map((field) => <td key={field} className={cellPadding}>{scalar(row[field])}</td>)}
-                    {actionAllowed && actionKey && onAction && <td className="px-4 py-3"><button type="button" className="text-cyan-300 underline underline-offset-4" onClick={() => onAction(actionKey)}>Open</button></td>}
+                    {actionAllowed && actionKey && onAction && <td className="px-4 py-3"><button type="button" aria-label={localized(action?.label, document.locale)} className="text-cyan-300 underline underline-offset-4" onClick={() => onAction(actionKey)}>{localized(action?.label, document.locale)}</button></td>}
                   </tr>
                 ))}
                 {rows.length === 0 && <tr><td colSpan={Math.max(source.fields.length, 1)} className={`${cellPadding} py-8 text-center text-slate-500`}>No records</td></tr>}
