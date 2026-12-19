@@ -29,7 +29,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "@momken/metadata": "workspace:*",
-    "@momken/domain": "workspace:*"
+    "@momken/domain": "workspace:*",
+    "@momken/expression": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
