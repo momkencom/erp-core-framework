@@ -150,10 +150,17 @@ export class IamService {
     return this.prisma.coreGroup.findFirst({ where: { id: groupId, tenantId }, select: { id: true, code: true, name: true, description: true, isActive: true } });
   }
 
-  async replaceGroupMembers(tenantId: string, groupId: string, membershipIds: string[]) {
+  async replaceGroupMembers(tenantId: string, groupId: string, membershipIds: string[], callerPermissions: string[]) {
     return this.prisma.$transaction(async (tx) => {
-      const group = await tx.coreGroup.findFirst({ where: { id: groupId, tenantId }, select: { id: true } });
-      if (!group) throw new NotFoundException("Group not found");
+      const group = await tx.coreGroup.findFirst({
+        where: { id: groupId, tenantId, isActive: true },
+        select: { id: true, roles: { select: { role: { select: { permissions: { select: { permission: { select: { key: true } } } } } } } },
+      });
+      if (!group) throw new NotFoundException("Active group not found");
+      const grantable = new Set(callerPermissions);
+      for (const groupRole of group.roles) for (const item of groupRole.role.permissions) {
+        if (!grantable.has(item.permission.key)) throw new ForbiddenException("You cannot add members to a group with permissions you do not hold");
+      }
       const memberships = await tx.coreMembership.findMany({
         where: { id: { in: membershipIds }, tenantId, status: "ACTIVE" },
         select: { id: true },
