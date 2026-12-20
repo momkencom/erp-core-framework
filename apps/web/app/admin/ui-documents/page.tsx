@@ -45,7 +45,7 @@ const copy = {
   },
 } as const;
 
-function statusLabel(status: DocumentSummary["status"], t: typeof copy.ar) {
+function statusLabel(status: DocumentSummary["status"], t: (typeof copy)[keyof typeof copy]) {
   return status === "DRAFT" ? t.draft : status === "VALIDATED" ? t.validatedStatus :
     status === "PUBLISHED" ? t.publishedStatus : t.archived;
 }
