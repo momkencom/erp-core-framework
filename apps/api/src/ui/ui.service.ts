@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { CoreUIDocumentStatus, CoreUIDocumentScope } from "@prisma/client";
+import { CoreUIDocumentStatus, CoreUIDocumentScope, Prisma } from "@prisma/client";
 import { createCoreUIComponentRegistry } from "@momken/ui-contracts";
 import { validateUIDocument, UIValidationError } from "@momken/ui-platform";
 import { MetadataService } from "../metadata/metadata.service";
@@ -59,7 +59,7 @@ export class UiService {
         documentKey: input.documentKey,
         version: (latest?.version ?? 0) + 1,
         status: CoreUIDocumentStatus.DRAFT,
-        definition: definition as object,
+        definition: definition as Prisma.InputJsonValue,
         checksum: this.checksum(definition),
         createdBy: userId,
       },
@@ -137,7 +137,7 @@ export class UiService {
         documentKey: current.documentKey,
         version: (latest?.version ?? 0) + 1,
         status: CoreUIDocumentStatus.DRAFT,
-        definition: source.definition as object,
+        definition: source.definition as Prisma.InputJsonValue,
         checksum: source.checksum,
         createdBy: userId,
       },
