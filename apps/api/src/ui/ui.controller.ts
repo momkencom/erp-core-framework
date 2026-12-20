@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { Request } from "express";
 import type { AuthContext } from "../auth/auth-context.types";
 import { RequirePermissions } from "../auth/permissions.decorator";
@@ -60,6 +60,48 @@ export class UiController {
   @RequirePermissions("ui.documents.manage")
   rollback(@Req() request: AuthenticatedRequest, @Param("documentId") documentId: string, @Body() body: { version: number }) {
     return this.ui.rollback(this.tenantId(request), this.userId(request), documentId, body.version);
+  }
+
+
+  @Get("navigation")
+  @RequirePermissions("ui.navigation.read")
+  listNavigation(@Req() request: AuthenticatedRequest, @Query("module") module: string) {
+    return this.ui.listNavigation(this.tenantId(request), module, request.authContext?.tenantContext?.permissions ?? []);
+  }
+
+  @Put("navigation")
+  @RequirePermissions("ui.navigation.manage")
+  replaceNavigation(@Req() request: AuthenticatedRequest, @Body() body: { module: string; items: Array<{
+    key: string; parentKey?: string | null; label: unknown; icon?: string | null; route?: string | null;
+    sortOrder?: number; requiredPermissions?: string[]; isActive?: boolean;
+  }> }) {
+    return this.ui.replaceNavigationTree(this.tenantId(request), body.module, body.items);
+  }
+
+  @Get("themes")
+  @RequirePermissions("ui.themes.read")
+  listThemes(@Req() request: AuthenticatedRequest) {
+    return this.ui.listThemes(this.tenantId(request));
+  }
+
+  @Post("themes/:key")
+  @RequirePermissions("ui.themes.manage")
+  upsertTheme(@Req() request: AuthenticatedRequest, @Param("key") key: string, @Body() body: { tokens: unknown }) {
+    return this.ui.upsertTheme(this.tenantId(request), key, body.tokens);
+  }
+
+  @Get("preferences")
+  @RequirePermissions("ui.documents.read")
+  getPreferences(@Req() request: AuthenticatedRequest) {
+    return this.ui.getPreferences(this.tenantId(request), this.userId(request));
+  }
+
+  @Patch("preferences")
+  @RequirePermissions("ui.preferences.manage")
+  updatePreferences(@Req() request: AuthenticatedRequest, @Body() body: {
+    locale?: string; themeKey?: string | null; direction?: "AUTO" | "LTR" | "RTL"; density?: string;
+  }) {
+    return this.ui.upsertPreferences(this.tenantId(request), this.userId(request), body);
   }
 
   private tenantId(request: AuthenticatedRequest): string {
