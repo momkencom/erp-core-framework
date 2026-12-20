@@ -7,9 +7,10 @@ import { IamModule } from "./iam/iam.module";
 import { MetadataModule } from "./metadata/metadata.module";
 import { OutboxModule } from "./events/outbox.module";
 import { HealthController } from "./health/health.controller";
+import { UiModule } from "./ui/ui.module";
 
 @Module({
-  imports: [AuthModule, IamModule, MetadataModule, DomainModule, ExpressionModule, EnterpriseServicesModule, OutboxModule],
+  imports: [AuthModule, IamModule, MetadataModule, DomainModule, ExpressionModule, EnterpriseServicesModule, OutboxModule, UiModule],
   controllers: [HealthController],
 })
 export class AppModule {}
