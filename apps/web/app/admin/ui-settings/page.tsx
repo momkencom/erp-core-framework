@@ -63,7 +63,7 @@ export default function UIPlatformSettingsPage() {
     setBusy(true); setError("");
     try {
       const [nav, themeRows, prefs] = await Promise.all([
-        api<NavigationItem[]>(`/ui/navigation?module=${encodeURIComponent(moduleName)}`),
+        api<NavigationItem[]>(`/ui/navigation/admin?module=${encodeURIComponent(moduleName)}`),
         api<Theme[]>("/ui/themes"),
         api<Preferences>("/ui/preferences"),
       ]);
