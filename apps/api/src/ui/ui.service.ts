@@ -73,7 +73,7 @@ export class UiService {
     const definition = this.validateDefinition(input);
     return this.prisma.coreUIDocument.update({
       where: { id: document.id },
-      data: { definition: definition as Prisma.InputJsonValue, checksum: this.checksum(definition) },
+      data: { definition: definition as unknown as Prisma.InputJsonValue, checksum: this.checksum(definition) },
     });
   }
 
