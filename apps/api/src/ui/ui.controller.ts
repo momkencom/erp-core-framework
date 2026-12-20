@@ -91,7 +91,7 @@ export class UiController {
   }
 
   @Get("preferences")
-  @RequirePermissions("ui.documents.read")
+  @RequirePermissions("ui.preferences.read")
   getPreferences(@Req() request: AuthenticatedRequest) {
     return this.ui.getPreferences(this.tenantId(request), this.userId(request));
   }
