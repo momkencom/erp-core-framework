@@ -156,6 +156,13 @@ export class UiService {
     return visible.filter((item) => item.parentId === null || visibleIds.has(item.parentId));
   }
 
+  async listNavigationForAdmin(tenantId: string, module: string) {
+    return this.prisma.coreNavigationItem.findMany({
+      where: { scopeType: CoreNavigationScope.TENANT, scopeId: tenantId, module },
+      orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
+    });
+  }
+
   async replaceNavigationTree(tenantId: string, module: string, items: Array<{
     key: string; parentKey?: string | null; label: unknown; icon?: string | null; route?: string | null;
     sortOrder?: number; requiredPermissions?: string[]; isActive?: boolean;

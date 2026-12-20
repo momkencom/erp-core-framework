@@ -69,6 +69,12 @@ export class UiController {
     return this.ui.listNavigation(this.tenantId(request), module, request.authContext?.tenantContext?.permissions ?? []);
   }
 
+  @Get("navigation/admin")
+  @RequirePermissions("ui.navigation.manage")
+  listNavigationForAdmin(@Req() request: AuthenticatedRequest, @Query("module") module: string) {
+    return this.ui.listNavigationForAdmin(this.tenantId(request), module);
+  }
+
   @Put("navigation")
   @RequirePermissions("ui.navigation.manage")
   replaceNavigation(@Req() request: AuthenticatedRequest, @Body() body: { module: string; items: Array<{
