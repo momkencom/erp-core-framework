@@ -23,6 +23,7 @@ const copy = {
     select: "اختر مستندًا", definition: "تعريف الصفحة (JSON)", save: "حفظ المسودة",
     validate: "التحقق", publish: "نشر", versions: "الإصدار", status: "الحالة",
     empty: "لا توجد مستندات بعد.", loading: "جارٍ التحميل…", loadError: "تعذر تحميل المستندات.",
+    history: "سجل الإصدارات", rollback: "استعادة كمسودة", rollbackDone: "تم إنشاء مسودة من الإصدار المحدد.",
     saved: "تم حفظ المسودة.", validated: "اجتاز المستند التحقق.", published: "تم نشر الإصدار.",
     invalidJson: "تعريف JSON غير صالح.", required: "الوحدة والمفتاح مطلوبان.",
     newHelp: "أدخل تعريف UIDocument كاملًا. يجب أن تتطابق module و key مع الحقول أعلاه.",
@@ -36,6 +37,7 @@ const copy = {
     select: "Select a document", definition: "Page definition (JSON)", save: "Save draft",
     validate: "Validate", publish: "Publish", versions: "Version", status: "Status",
     empty: "No documents yet.", loading: "Loading…", loadError: "Could not load documents.",
+    history: "Version history", rollback: "Restore as draft", rollbackDone: "A draft was created from the selected version.",
     saved: "Draft saved.", validated: "Document validation passed.", published: "Version published.",
     invalidJson: "The JSON definition is invalid.", required: "Module and document key are required.",
     newHelp: "Enter a complete UIDocument definition. Its module and key must match the fields above.",
@@ -175,6 +177,20 @@ export default function UIDocumentsAdminPage() {
     } finally { setBusy(false); }
   }
 
+  async function rollbackVersion(version: number) {
+    if (!selectedId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const record = await api<UIDocumentRecord>(`/ui/documents/${encodeURIComponent(selectedId)}/rollback`, {
+        method: "POST", body: JSON.stringify({ version }),
+      });
+      setNotice(t.rollbackDone);
+      await refresh(record.id);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t.saveError);
+    } finally { setBusy(false); }
+  }
+
   async function runDocumentAction(action: "validate" | "publish") {
     if (!selectedId) return;
     setBusy(true); setError(""); setNotice("");
@@ -237,6 +253,21 @@ export default function UIDocumentsAdminPage() {
                 <h2 className="text-lg font-semibold">{creating ? t.create : `${selected?.module ?? ""} / ${selected?.documentKey ?? ""}`}</h2>
                 {selectedSummary && <span className="text-xs text-slate-400">{t.versions} {selectedSummary.version} · {statusLabel(selectedSummary.status, t)}</span>}
               </div>
+              {!creating && selected && <section className="mb-5 rounded-xl border border-white/10 p-4">
+                <h3 className="mb-3 text-sm font-semibold">{t.history}</h3>
+                <ul className="space-y-2">
+                  {documents.filter((item) => item.module === selected.module && item.documentKey === selected.documentKey)
+                    .sort((a, b) => b.version - a.version).map((item) => (
+                      <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-3 py-2 text-xs">
+                        <span>v{item.version} · {statusLabel(item.status, t)} · {new Date(item.updatedAt).toLocaleString(locale)}</span>
+                        <div className="flex gap-2">
+                          <button type="button" onClick={() => void selectDocument(item.id)} className="text-cyan-200 underline">{t.select}</button>
+                          {(item.status === "PUBLISHED" || item.status === "ARCHIVED") && <button type="button" disabled={busy} onClick={() => void rollbackVersion(item.version)} className="text-amber-200 underline disabled:opacity-50">{t.rollback}</button>}
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              </section>}
               <div className="mb-4 grid gap-3 sm:grid-cols-2">
                 <label className="text-sm text-slate-300">{t.module}
                   <input value={moduleName} onChange={(event) => setModuleName(event.target.value)} disabled={!creating}
